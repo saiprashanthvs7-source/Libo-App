@@ -32,7 +32,7 @@ describe('onboarding summary', () => {
 
   it('keeps the screen order from the Figma flow', () => {
     expect(ONBOARDING_STEPS[0]).toBe('welcome');
-    expect(ONBOARDING_STEPS.at(-1)).toBe('profile');
+    expect(ONBOARDING_STEPS.at(-1)).toBe('libo-profile');
     expect(ONBOARDING_STEPS.indexOf('name')).toBeLessThan(ONBOARDING_STEPS.indexOf('reason'));
   });
 });

@@ -63,7 +63,7 @@ export function BuildingScreen() {
     const finish = setTimeout(() => {
       clearInterval(beat);
       haptics.success();
-      router.replace('/profile');
+      router.replace('/libo-profile');
     }, total + 500);
     return () => {
       clearInterval(pct);

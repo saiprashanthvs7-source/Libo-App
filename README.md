@@ -3,7 +3,8 @@
 A private journal with a cat who guards everything you write.
 Built with Expo (SDK 58), React Native and TypeScript.
 
-**Phase 1 (this branch):** onboarding, from the splash screen to the first Home.
+**Phase 1:** onboarding, from the splash screen to the first Home.
+**Phase 2 (now):** the whole app for a new user: Home, writing, My Journal, Stories, Me time, paws, profile, settings and Libo+.
 
 ## Run it on your phone (no Android Studio needed)
 
@@ -45,13 +46,23 @@ src/
     _layout.tsx           fonts, splash, gesture + safe-area providers, root stack
     index.tsx             redirect: onboarding or Home
     (onboarding)/         welcome → hello → … → profile → (first note) → sign-up
-    (app)/home.tsx        first Home (guarded: only after onboarding)
+    (app)/                guarded: only after onboarding
+      (tabs)/             home · journal · stories, with the custom tab bar + Me time door
+      open, streak        open-time flow: paw splash → streak (first open of the day) → Home
+      compose/            mood → write → reading → reply (or support)
+      note/[id], story/[id], collection/[id], paw/[id], paws, me-time/*, profile, settings, plus…
   features/               one folder per feature: screens, components, model, services, store
     onboarding/           questions, flow order (flow.ts), answers store, loader, profile
     journal/              mood, first-note editor, Libo reading/reply, Day 1 streak
     stories/              story catalogue, pickStories(), StoryCard + shapes, carousel
     auth/                 sign-up screen, auth service (stub), session store
-    home/                 Home screen, tab bar
+    home/                 Home, tab bar, the one prime card (model/prime.ts picks it)
+    metime/               intro, session room, sound sheet, summary, reminder ask, history
+    rewards/              12 paws (model/paws.ts rules), unlock/locked screen, collection
+    streak/               streak + weekly rest day (model.ts), streak screen
+    safety/               on-device crisis check and the support screen
+    settings/             profile, settings, Libo+ paywall, subscription, privacy, data wipe
+    app/                  open-time bookkeeping
   components/ui/          shared building blocks: AppText, Button, Screen, Icon, CatLottie, Confetti
   constants/assets.ts     the only place that require()s images, Lottie and sounds
   lib/                    storage (MMKV), haptics, sound, date, lottie setup
@@ -87,3 +98,15 @@ Rules the code follows:
 - `features/journal/services/liboReply.ts`: the `libo-reply` Edge Function.
 - `features/stories/model/catalog.ts`: stories served from Supabase.
 - Notes move from MMKV to encrypted SQLite with sync.
+
+## What a new user meets after onboarding
+
+- **Home** shows one card at a time, in this order: a paw waiting to be collected, an unfinished note, a paused Me time, the first note (big Write button on an empty wall), the next paw, the story from today’s note, Me time, then “That’s today, done.”
+- **Paws** (12): earned automatically (`checkPaws()` runs after notes, stories, Me time, letting go and mood check-ins). Unlocking plays `paw-unlock`, a high-five haptic and confetti; collecting plays a chime.
+- **Writing**: drafts autosave; Libo’s reply types itself out; each note gets a story picked from its words. A note that may signal crisis shows the support screen (Tele-MANAS 14416) instead of a reply, with no paw or story.
+- **My Journal**: week strip, mood filters, search, quick write, note detail with “How do you feel about it now?”, edit, and **Let it go** (paper-rip animation, Undo).
+- **Stories**: 24 short reads in 4 collections plus “For you” from your notes; dark tap-through reader with a sourced ending.
+- **Me time**: first-time intro (once), countdown room with sounds, kind leave-early sheet, resume after closing the app, one-screen summary, reminder ask once.
+- **Free vs Libo+**: notes, replies, paws, streak, collections and Me time with 3 sounds stay free. Libo+ adds every “For you” story, all sounds and the 3/10-minute lengths. Purchases are a stub until RevenueCat is added.
+
+New native modules in this phase: `expo-notifications` (daily knock) and `expo-keep-awake` (Me time). Rebuild the development app once (`npx eas-cli@latest build --profile development --platform android`) to get reminders; everything else updates over `npx expo start`.

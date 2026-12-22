@@ -87,7 +87,6 @@ export function SettingsScreen() {
             icon="clock"
             label="Default length"
             detail={`${access.lengthOpen(length) ? length : 5} minutes`}
-            onPress={() => setTimeSheet(false)}
             right={
               <View style={styles.chips}>
                 {ME_TIME_LENGTHS.map((m) => (

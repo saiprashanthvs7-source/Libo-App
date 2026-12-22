@@ -14,7 +14,7 @@ export default function OnboardingLayout() {
       <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
       <Stack.Screen name="hello" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="building" options={{ animation: 'fade', gestureEnabled: false }} />
-      <Stack.Screen name="profile" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="libo-profile" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="reading" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="reply" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="day-one" options={{ animation: 'fade', gestureEnabled: false }} />

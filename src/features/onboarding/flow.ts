@@ -10,7 +10,7 @@ export const ONBOARDING_STEPS = [
   'welcome',
   'hello',
   'wall',
-  'me-time',
+  'meet-me-time',
   'let-go',
   'name',
   'reason',
@@ -23,7 +23,7 @@ export const ONBOARDING_STEPS = [
   'daily-time',
   'quote-within',
   'building',
-  'profile',
+  'libo-profile',
 ] as const;
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];

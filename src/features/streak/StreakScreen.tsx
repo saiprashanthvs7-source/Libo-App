@@ -47,7 +47,9 @@ export function StreakScreen() {
         : 'You came back again.';
   const sub = restUsed
     ? 'You missed yesterday, so Libo turned it into a rest day. You get one each week.'
-    : `${thisWeek} ${thisWeek === 1 ? 'night' : 'nights'} on your wall this week. One line today keeps Day ${target} lit.`;
+    : streak.todayLit
+      ? `${thisWeek} ${thisWeek === 1 ? 'night' : 'nights'} on your wall this week. Today is already lit.`
+      : `${thisWeek} ${thisWeek === 1 ? 'night' : 'nights'} on your wall this week. One line today keeps Day ${target} lit.`;
 
   return (
     <Screen background="surface">

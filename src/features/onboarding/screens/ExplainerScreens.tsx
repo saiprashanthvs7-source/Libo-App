@@ -33,7 +33,7 @@ export function WallScreen() {
 
 /** Me time explainer: soft music and a running timer start on arrival; the user can mute. */
 export function MeTimeScreen() {
-  const { next, back } = useOnboardingStep('me-time');
+  const { next, back } = useOnboardingStep('meet-me-time');
   const [muted, setMuted] = useState(false);
   const [seconds, setSeconds] = useState(0);
   useAmbientLoop('meTimeAmbient', { muted });
