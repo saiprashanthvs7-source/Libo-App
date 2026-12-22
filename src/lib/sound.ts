@@ -1,7 +1,7 @@
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
-import { sounds, type SoundName } from '@/constants/assets';
+import { ambience, sounds, type AmbienceName, type SoundName } from '@/constants/assets';
 
 /*
  * expo-audio players are native objects configured by setting properties on them
@@ -73,4 +73,62 @@ export function useAmbientLoop(
   }, [player, muted]);
 
   return player;
+}
+
+/**
+ * Me time ambience. Plays `name` on a loop while `playing` is true and fades
+ * smoothly when the sound changes, is muted, or the session ends. Pass
+ * `name = null` for silence.
+ */
+export function useMeTimeAmbience(
+  name: AmbienceName | null,
+  { playing, muted, volume = 0.45 }: { playing: boolean; muted: boolean; volume?: number },
+) {
+  const player = useAudioPlayer(name ? ambience[name] : null);
+  const fade = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    player.loop = true;
+  }, [player]);
+
+  useEffect(() => {
+    if (fade.current) clearInterval(fade.current);
+    const target = playing && !muted && name ? volume : 0;
+    const start = player.volume ?? 0;
+    if (target > 0) {
+      try {
+        player.play();
+      } catch {
+        // autoplay can be blocked on web until the first tap
+      }
+    }
+    let step = 0;
+    const steps = 12;
+    fade.current = setInterval(() => {
+      step += 1;
+      try {
+        player.volume = start + (target - start) * (step / steps);
+        if (step >= steps) {
+          if (fade.current) clearInterval(fade.current);
+          if (target === 0) player.pause();
+        }
+      } catch {
+        if (fade.current) clearInterval(fade.current);
+      }
+    }, 60);
+    return () => {
+      if (fade.current) clearInterval(fade.current);
+    };
+  }, [player, playing, muted, name, volume]);
+
+  useEffect(
+    () => () => {
+      try {
+        player.pause();
+      } catch {
+        // already released
+      }
+    },
+    [player],
+  );
 }

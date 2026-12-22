@@ -29,7 +29,35 @@ export type IconName =
   | 'phone'
   | 'mail'
   | 'apple'
-  | 'google';
+  | 'google'
+  | 'home'
+  | 'search'
+  | 'more'
+  | 'edit'
+  | 'trash'
+  | 'smile'
+  | 'settings'
+  | 'music'
+  | 'share'
+  | 'stop'
+  | 'chevronRight'
+  | 'chevronDown'
+  | 'bell'
+  | 'help'
+  | 'logout'
+  | 'sparkle'
+  | 'gift'
+  | 'crown'
+  | 'heart'
+  | 'play'
+  | 'pause'
+  | 'calendar'
+  | 'tape'
+  | 'scissors'
+  | 'image'
+  | 'star'
+  | 'mic'
+  | 'leaf';
 
 type Props = { name: IconName; size?: number; color?: ColorToken; strokeWidth?: number };
 
@@ -180,6 +208,154 @@ export const Icon = memo(function Icon({
             fill={c}
           />
         );
+      case 'home':
+        return (
+          <Path
+            d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z"
+            {...s}
+          />
+        );
+      case 'search':
+        return (
+          <>
+            <Circle cx={11} cy={11} r={6.5} {...s} />
+            <Path d="M16 16l4 4" {...s} />
+          </>
+        );
+      case 'more':
+        return (
+          <>
+            <Circle cx={6} cy={12} r={1.3} fill={c} />
+            <Circle cx={12} cy={12} r={1.3} fill={c} />
+            <Circle cx={18} cy={12} r={1.3} fill={c} />
+          </>
+        );
+      case 'edit':
+        return <Path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3" {...s} />;
+      case 'trash':
+        return <Path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5" {...s} />;
+      case 'smile':
+        return (
+          <>
+            <Circle cx={12} cy={12} r={9} {...s} />
+            <Path d="M8.5 14.5q3.5 3 7 0" {...s} />
+            <Circle cx={9} cy={10} r={1} fill={c} />
+            <Circle cx={15} cy={10} r={1} fill={c} />
+          </>
+        );
+      case 'settings':
+        return (
+          <>
+            <Circle cx={12} cy={12} r={3} {...s} />
+            <Path
+              d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"
+              {...s}
+            />
+          </>
+        );
+      case 'music':
+        return (
+          <>
+            <Path d="M9 18V6l10-2v12" {...s} />
+            <Circle cx={7} cy={18} r={2} {...s} />
+            <Circle cx={17} cy={16} r={2} {...s} />
+          </>
+        );
+      case 'share':
+        return (
+          <Path
+            d="M12 15V4M8 8l4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"
+            {...s}
+          />
+        );
+      case 'stop':
+        return <Rect x={7} y={7} width={10} height={10} rx={2} fill={c} />;
+      case 'chevronRight':
+        return <Path d="M9 5l7 7-7 7" {...s} />;
+      case 'chevronDown':
+        return <Path d="M6 9l6 6 6-6" {...s} />;
+      case 'bell':
+        return <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" {...s} />;
+      case 'help':
+        return (
+          <>
+            <Circle cx={12} cy={12} r={9} {...s} />
+            <Path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7" {...s} />
+            <Circle cx={12} cy={17} r={1} fill={c} />
+          </>
+        );
+      case 'logout':
+        return (
+          <Path
+            d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10M16.5 8.5L20 12l-3.5 3.5"
+            {...s}
+          />
+        );
+      case 'sparkle':
+        return (
+          <Path
+            d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"
+            {...s}
+          />
+        );
+      case 'gift':
+        return (
+          <Path
+            d="M4 9h16v3H4zM5.5 12v8h13v-8M12 9v11M12 9c-2-4-6-3.5-5.5-1S12 9 12 9zm0 0c2-4 6-3.5 5.5-1S12 9 12 9z"
+            {...s}
+          />
+        );
+      case 'crown':
+        return <Path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9zM5 20h14" {...s} />;
+      case 'heart':
+        return (
+          <Path
+            d="M12 20s-7.5-4.5-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.5-7.5 10-7.5 10z"
+            {...s}
+          />
+        );
+      case 'play':
+        return <Path d="M8 5.5v13l10-6.5z" {...s} />;
+      case 'pause':
+        return <Path d="M8.5 5.5v13M15.5 5.5v13" {...s} />;
+      case 'calendar':
+        return (
+          <>
+            <Rect x={4} y={5.5} width={16} height={14.5} rx={2.5} {...s} />
+            <Path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" {...s} />
+          </>
+        );
+      case 'tape':
+        return <Path d="M5 8l11-3 2.5 9-11 3zM8.5 7l2.4 9" {...s} />;
+      case 'scissors':
+        return (
+          <>
+            <Circle cx={6.5} cy={7} r={2.5} {...s} />
+            <Circle cx={6.5} cy={17} r={2.5} {...s} />
+            <Path d="M8.7 8.3L20 18M8.7 15.7L20 6" {...s} />
+          </>
+        );
+      case 'image':
+        return (
+          <>
+            <Rect x={4} y={5} width={16} height={14} rx={2.5} {...s} />
+            <Path d="M4 16l4.5-4.5 4 4L15 13l5 4.5" {...s} />
+            <Circle cx={15.5} cy={9.5} r={1.5} {...s} />
+          </>
+        );
+      case 'star':
+        return (
+          <Path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" {...s} />
+        );
+      case 'mic':
+        return (
+          <>
+            <Rect x={9} y={3.5} width={6} height={11} rx={3} {...s} />
+            <Path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21" {...s} />
+          </>
+        );
+      case 'leaf':
+        return <Path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7" {...s} />;
       case 'google':
         return (
           <>
