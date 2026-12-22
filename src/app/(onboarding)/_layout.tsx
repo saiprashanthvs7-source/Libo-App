@@ -1,0 +1,23 @@
+import { Stack } from 'expo-router';
+
+import { colors } from '@/theme';
+
+export default function OnboardingLayout() {
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+      <Stack.Screen name="hello" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="building" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="profile" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="reading" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="reply" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen name="day-one" options={{ animation: 'fade', gestureEnabled: false }} />
+    </Stack>
+  );
+}

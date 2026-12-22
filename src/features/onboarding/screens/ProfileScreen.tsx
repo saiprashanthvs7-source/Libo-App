@@ -1,0 +1,131 @@
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useShallow } from 'zustand/react/shallow';
+
+import { AppText, Button, Screen } from '@/components/ui';
+import { colors, PAGE_PADDING, radius } from '@/theme';
+
+import { routes } from '../flow';
+import { labelOf } from '../model/options';
+import { selectAnswers, useOnboardingStore } from '../store';
+
+/** "Here's what Libo knows": a dark card summarising the answers, then write-first or skip. */
+export function ProfileScreen() {
+  const a = useOnboardingStore(useShallow(selectAnswers));
+  const topics = a.topics.includes('everything')
+    ? ['Everything, lol']
+    : a.topics.map(labelOf.topic);
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeInDown.duration(500)} style={styles.head}>
+          <AppText variant="eyebrow" color="inkQuiet">
+            YOUR LIBO PROFILE
+          </AppText>
+          <AppText variant="title" accessibilityRole="header">
+            {`Here’s what Libo knows, ${a.name || 'friend'}.`}
+          </AppText>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.duration(550).delay(150)} style={styles.card}>
+          <AppText variant="eyebrow" color="inkQuiet">
+            HOW HEAVY IT FEELS LATELY
+          </AppText>
+          <View style={styles.scoreRow}>
+            <AppText variant="hero" color="cream" style={styles.score}>
+              {String(a.heaviness)}
+            </AppText>
+            <AppText variant="heading" color="inkQuiet">
+              /10
+            </AppText>
+          </View>
+          <View style={styles.gauge} accessibilityLabel={`${a.heaviness} out of 10`}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <View key={i} style={[styles.bar, i < a.heaviness && styles.barOn]} />
+            ))}
+          </View>
+
+          <View style={styles.divider} />
+          <AppText variant="caption" color="inkQuiet">
+            what you told Libo
+          </AppText>
+          <Fact label="Your mind gets loudest" value={labelOf.loudest(a.loudest)} />
+          <Fact label="When it’s heavy, you" value={labelOf.coping(a.coping)} />
+
+          <AppText variant="eyebrow" color="inkQuiet" style={styles.spaceLabel}>
+            TAKING UP SPACE
+          </AppText>
+          <View style={styles.tags}>
+            {topics.map((t) => (
+              <View key={t} style={styles.tag}>
+                <AppText variant="caption" color="cream">
+                  {t}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.note}>
+          <AppText variant="label">You can change these anytime</AppText>
+          <AppText variant="bodySmall" color="inkMuted">
+            Libo uses this to pick your prompts and stories. Your first note helps it understand you
+            even better.
+          </AppText>
+        </Animated.View>
+      </ScrollView>
+      <View style={styles.footer}>
+        <Button label="Write my first note" onPress={() => router.push(routes.firstNote)} />
+        <Button
+          variant="ghost"
+          label="Skip, I’ll write later"
+          onPress={() => router.push(routes.signUp)}
+        />
+      </View>
+    </Screen>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.fact}>
+      <AppText variant="bodySmall" color="inkQuiet">
+        {label}
+      </AppText>
+      <AppText variant="label" color="white">
+        {value}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: PAGE_PADDING, paddingTop: 24, paddingBottom: 16, gap: 20 },
+  head: { gap: 8 },
+  card: { backgroundColor: colors.black, borderRadius: 28, padding: 20, gap: 10 },
+  scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  score: { fontSize: 56, lineHeight: 60 },
+  gauge: { flexDirection: 'row', gap: 4 },
+  bar: { flex: 1, height: 8, borderRadius: 2, backgroundColor: colors.blackLine },
+  barOn: { backgroundColor: colors.cream },
+  divider: { height: 1, backgroundColor: colors.blackLine, marginVertical: 6 },
+  fact: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  spaceLabel: { marginTop: 8 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tag: {
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.blackLine,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  note: { gap: 6 },
+  footer: { paddingHorizontal: PAGE_PADDING, paddingBottom: 8, gap: 4 },
+});

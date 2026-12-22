@@ -1,0 +1,95 @@
+import { memo, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+
+import { haptics } from '@/lib/haptics';
+import { colors, radius } from '@/theme';
+
+import { AppText } from './AppText';
+
+type Variant = 'primary' | 'secondary' | 'ghost';
+
+type Props = {
+  label: string;
+  onPress: () => void;
+  variant?: Variant;
+  disabled?: boolean;
+  icon?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  accessibilityHint?: string;
+};
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/** 56-pt pill button from the Figma flow, with a light press-scale and a haptic tap. */
+export const Button = memo(function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled,
+  icon,
+  style,
+  accessibilityHint,
+}: Props) {
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const handlePress = () => {
+    haptics.tap();
+    onPress();
+  };
+
+  const isPrimary = variant === 'primary';
+
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={handlePress}
+      onPressIn={() => {
+        scale.value = withSpring(0.97, { damping: 18, stiffness: 400 });
+      }}
+      onPressOut={() => {
+        scale.value = withSpring(1, { damping: 14, stiffness: 300 });
+      }}
+      style={[
+        styles.base,
+        isPrimary && styles.primary,
+        variant === 'secondary' && styles.secondary,
+        variant === 'ghost' && styles.ghost,
+        disabled && styles.disabled,
+        animated,
+        style,
+      ]}
+    >
+      <View style={styles.row}>
+        {icon}
+        <AppText variant="button" color={isPrimary ? 'white' : 'ink'}>
+          {label}
+        </AppText>
+      </View>
+    </AnimatedPressable>
+  );
+});
+
+const styles = StyleSheet.create({
+  base: {
+    height: 56,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  primary: { backgroundColor: colors.black },
+  secondary: {
+    backgroundColor: colors.white,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: colors.divider,
+  },
+  ghost: { backgroundColor: 'transparent', height: 44 },
+  disabled: { opacity: 0.35 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+});

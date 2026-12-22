@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# copied on install by scripts/copy-lottie-wasm.js
+public/dotlottie-player.wasm
