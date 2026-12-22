@@ -9,12 +9,14 @@ import { colors, PAGE_PADDING, radius } from '@/theme';
 
 import { MoodFace } from '../components/MoodFace';
 import { MOODS } from '../model/mood';
+import { useComposeFlow } from '../flow';
 import { useJournalStore } from '../store';
 
 /** "Before you write": a 3 × 2 mood grid. Start writing appears once a mood is picked. */
 export function MoodScreen() {
   const mood = useJournalStore((s) => s.draftMood);
   const setMood = useJournalStore((s) => s.setDraftMood);
+  const flow = useComposeFlow();
   return (
     <Screen>
       <TopBar onBack={() => router.back()} />
@@ -52,7 +54,7 @@ export function MoodScreen() {
       <View style={styles.footer}>
         {mood && (
           <Animated.View entering={FadeInDown.springify().damping(18)}>
-            <Button label="Start writing" onPress={() => router.push('/write')} />
+            <Button label="Start writing" onPress={() => router.push(flow.write)} />
           </Animated.View>
         )}
       </View>

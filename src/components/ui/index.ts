@@ -1,7 +1,14 @@
 export { AppText } from './AppText';
 export { Button } from './Button';
 export { CatLottie } from './CatLottie';
+export { Chip } from './Chip';
 export { Confetti } from './Confetti';
+export { Header } from './Header';
 export { Icon } from './Icon';
 export type { IconName } from './Icon';
+export { IconButton } from './IconButton';
+export { ListRow } from './ListRow';
+export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
+export { Sheet } from './Sheet';
+export { Toast } from './Toast';

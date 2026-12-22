@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,30 +10,73 @@ import {
   View,
 } from 'react-native';
 
-import { AppText, Icon, Screen } from '@/components/ui';
-import { haptics } from '@/lib/haptics';
+import { AppText, Icon, IconButton, Screen } from '@/components/ui';
+import { checkPaws } from '@/features/rewards/progress';
+import { needsSupport } from '@/features/safety/detect';
 import { noteStamp } from '@/lib/date';
+import { haptics } from '@/lib/haptics';
 import { colors, fonts, PAGE_PADDING, radius } from '@/theme';
 
 import { MoodFace } from '../components/MoodFace';
+import { useComposeFlow } from '../flow';
 import { moodLabel } from '../model/mood';
 import { useJournalStore } from '../store';
 
-/** The first-note editor: mood chip, timestamp, title, body. Done saves and hands the note to Libo. */
+/**
+ * The editor: mood chip, timestamp, optional title, body. Autosaves a draft as
+ * you type. `?edit=<id>` edits an existing note in place.
+ */
 export function WriteScreen() {
-  const mood = useJournalStore((s) => s.draftMood);
-  const saveNote = useJournalStore((s) => s.saveNote);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const stamp = useMemo(() => noteStamp(), []);
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const flow = useComposeFlow();
+  const editing = useJournalStore((s) => (edit ? s.notes.find((n) => n.id === edit) : undefined));
+  const draft = useJournalStore((s) => s.draft);
+  const draftMood = useJournalStore((s) => s.draftMood);
+  const { saveNote, updateNote, saveDraft, clearDraft } = useJournalStore.getState();
+
+  const resume = draft && (draft.editingId ?? null) === (edit ?? null) ? draft : null;
+  const [title, setTitle] = useState(resume?.title ?? editing?.title ?? '');
+  const [body, setBody] = useState(resume?.body ?? editing?.body ?? '');
+  const mood = editing ? editing.mood : (resume?.mood ?? draftMood);
+  const stamp = useMemo(
+    () => noteStamp(editing ? new Date(editing.createdAt) : new Date()),
+    [editing],
+  );
   const canSave = body.trim().length > 0 || title.trim().length > 0;
+  const saving = useRef(false);
+
+  // Autosave the draft (debounced) so an unfinished note survives closing the app.
+  useEffect(() => {
+    if (saving.current) return;
+    const t = setTimeout(() => {
+      if (!saving.current) saveDraft({ mood, title, body, editingId: edit });
+    }, 600);
+    return () => clearTimeout(t);
+  }, [title, body, mood, edit, saveDraft]);
 
   const done = () => {
-    if (!canSave) return;
+    if (!canSave || saving.current) return;
+    saving.current = true;
     haptics.success();
-    saveNote({ title, body });
-    router.replace('/reading');
+
+    if (editing) {
+      updateNote(editing.id, { title, body });
+      router.back();
+      return;
+    }
+
+    const flagged = needsSupport(`${title} ${body}`);
+    const note = saveNote({ title, body, flagged });
+    clearDraft();
+    if (flagged) {
+      router.replace(flow.support);
+      return;
+    }
+    checkPaws();
+    router.replace({ pathname: flow.reading as never, params: { id: note.id } });
   };
+
+  const words = `${title} ${body}`.trim().split(/\s+/).filter(Boolean).length;
 
   return (
     <Screen>
@@ -42,14 +85,7 @@ export function WriteScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.bar}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            onPress={() => router.back()}
-            style={styles.round}
-          >
-            <Icon name="back" size={20} />
-          </Pressable>
+          <IconButton name="back" label="Back" onPress={() => router.back()} />
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSave }}
@@ -58,7 +94,7 @@ export function WriteScreen() {
             style={[styles.done, !canSave && styles.disabled]}
           >
             <AppText variant="label" color="white">
-              Done
+              {editing ? 'Save' : 'Done'}
             </AppText>
           </Pressable>
         </View>
@@ -73,16 +109,16 @@ export function WriteScreen() {
               </View>
             )}
             <AppText variant="caption" color="inkQuiet">
-              {stamp}
+              {editing ? `${stamp} · editing` : stamp}
             </AppText>
           </View>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Give it a title"
+            placeholder="Title (optional)"
             placeholderTextColor={colors.line}
             style={styles.title}
-            maxLength={60}
+            maxLength={80}
             returnKeyType="next"
             accessibilityLabel="Note title"
           />
@@ -93,16 +129,24 @@ export function WriteScreen() {
             placeholderTextColor={colors.inkQuiet}
             style={styles.body}
             multiline
-            autoFocus
+            autoFocus={!editing}
             textAlignVertical="top"
             accessibilityLabel="Note"
           />
         </ScrollView>
-        <View style={styles.privacy}>
-          <Icon name="lock" size={14} color="inkQuiet" />
-          <AppText variant="caption" color="inkQuiet">
-            Only you and Libo
-          </AppText>
+        <View style={styles.footer}>
+          <View style={styles.privacy}>
+            <Icon name="lock" size={14} color="inkQuiet" />
+            <AppText variant="caption" color="inkQuiet">
+              Only you and Libo
+            </AppText>
+          </View>
+          {words > 0 ? (
+            <AppText
+              variant="caption"
+              color="inkQuiet"
+            >{`${words} ${words === 1 ? 'word' : 'words'}`}</AppText>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Screen>
@@ -116,15 +160,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: PAGE_PADDING,
-    height: 52,
-  },
-  round: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.backButton,
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: 56,
   },
   done: {
     height: 38,
@@ -158,13 +194,14 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 26,
     color: colors.inkSoft,
-    minHeight: 220,
+    minHeight: 240,
   },
-  privacy: {
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    paddingHorizontal: PAGE_PADDING,
     paddingVertical: 10,
   },
+  privacy: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

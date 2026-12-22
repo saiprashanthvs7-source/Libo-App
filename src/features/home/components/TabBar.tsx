@@ -1,55 +1,104 @@
+import { router, type Href } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Icon } from '@/components/ui';
+import { AppText, Icon, type IconName } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { colors, radius } from '@/theme';
 
+export type TabName = 'home' | 'journal' | 'stories';
+
+const TABS: { name: TabName; label: string; icon: IconName; href: Href }[] = [
+  { name: 'home', label: 'Home', icon: 'home', href: '/home' as Href },
+  { name: 'journal', label: 'My Journal', icon: 'book', href: '/journal' as Href },
+  { name: 'stories', label: 'Stories', icon: 'bookmark', href: '/stories' as Href },
+];
+
 /**
- * Floating tab bar from the Home design. Phase 1 renders it so Home matches the
- * design; the tabs themselves are built in phase 2.
+ * Bottom bar from the Figma component "Tab × Me time". On Home the first slot is
+ * the black "+ Write" pill; elsewhere it relaxes to Home and the active tab gets
+ * a soft grey pill. Me time sits apart as its own door: it isn't a place you
+ * browse, it's a room you go into.
  */
-export const TabBar = memo(function TabBar({ onWrite }: { onWrite: () => void }) {
+export const TabBar = memo(function TabBar({ active }: { active: TabName }) {
+  const insets = useSafeAreaInsets();
+  const go = (href: Href, name: TabName) => {
+    if (name === active) return;
+    haptics.select();
+    router.navigate(href);
+  };
+
   return (
-    <View style={styles.row}>
-      <View style={styles.pill}>
+    <View
+      style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}
+      pointerEvents="box-none"
+    >
+      <View style={styles.row}>
+        <View style={styles.pill} accessibilityRole="tablist">
+          {TABS.map((t) => {
+            if (t.name === 'home' && active === 'home') {
+              return (
+                <Pressable
+                  key="write"
+                  accessibilityRole="button"
+                  accessibilityLabel="Write a note"
+                  onPress={() => {
+                    haptics.tap();
+                    router.push('/compose/mood');
+                  }}
+                  style={({ pressed }) => [styles.write, pressed && styles.pressed]}
+                >
+                  <Icon name="plus" size={18} color="white" strokeWidth={2} />
+                  <AppText variant="label" color="white">
+                    Write
+                  </AppText>
+                </Pressable>
+              );
+            }
+            const on = t.name === active;
+            return (
+              <Pressable
+                key={t.name}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={t.label}
+                onPress={() => go(t.href, t.name)}
+                style={({ pressed }) => [styles.tab, on && styles.tabOn, pressed && styles.pressed]}
+              >
+                <Icon name={t.icon} size={19} color={on ? 'ink' : 'inkQuiet'} />
+                <AppText
+                  variant="caption"
+                  color={on ? 'ink' : 'inkQuiet'}
+                  style={styles.label}
+                  numberOfLines={1}
+                >
+                  {t.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Write a note"
+          accessibilityLabel="Me time"
           onPress={() => {
             haptics.tap();
-            onWrite();
+            router.push('/me-time');
           }}
-          style={styles.write}
+          style={({ pressed }) => [styles.door, pressed && styles.pressed]}
         >
-          <Icon name="plus" size={20} color="white" strokeWidth={2} />
-          <AppText variant="label" color="white">
-            Write
+          <Icon name="arrowUpRight" size={20} />
+          <AppText variant="caption" color="inkSoft" style={styles.label}>
+            Me time
           </AppText>
         </Pressable>
-        <Tab icon="book" label="My Journal" />
-        <Tab icon="bookmark" label="Stories" />
-      </View>
-      <View style={styles.meTime}>
-        <Icon name="arrowUpRight" size={20} />
-        <AppText variant="caption" color="inkSoft">
-          Me time
-        </AppText>
       </View>
     </View>
   );
 });
 
-function Tab({ icon, label }: { icon: 'book' | 'bookmark'; label: string }) {
-  return (
-    <View style={styles.tab} accessibilityLabel={`${label}, coming soon`}>
-      <Icon name={icon} size={20} color="inkQuiet" />
-      <AppText variant="caption" color="inkQuiet" style={styles.tabLabel}>
-        {label}
-      </AppText>
-    </View>
-  );
-}
+export const TAB_BAR_HEIGHT = 64;
 
 const shadow = {
   shadowColor: '#000',
@@ -60,15 +109,17 @@ const shadow = {
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pill: {
     flex: 1,
-    height: 64,
+    height: TAB_BAR_HEIGHT,
     borderRadius: radius.pill,
     backgroundColor: colors.white,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 6,
+    gap: 2,
     ...shadow,
   },
   write: {
@@ -77,19 +128,28 @@ const styles = StyleSheet.create({
     backgroundColor: colors.black,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 20,
+    gap: 6,
+    paddingHorizontal: 18,
   },
-  tab: { flex: 1, alignItems: 'center', gap: 2 },
-  tabLabel: { fontSize: 10.5 },
-  meTime: {
-    width: 84,
-    height: 64,
-    borderRadius: 32,
+  tab: {
+    flex: 1,
+    height: 52,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  tabOn: { backgroundColor: colors.surfaceMuted },
+  label: { fontSize: 10.5, lineHeight: 13 },
+  door: {
+    width: 76,
+    height: TAB_BAR_HEIGHT,
+    borderRadius: TAB_BAR_HEIGHT / 2,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
     ...shadow,
   },
+  pressed: { opacity: 0.75 },
 });

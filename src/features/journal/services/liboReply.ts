@@ -1,6 +1,6 @@
 import type { OnboardingAnswers } from '@/features/onboarding/model/types';
 import type { Story } from '@/features/stories/model/catalog';
-import { pickStories } from '@/features/stories/services/pickStories';
+import { pickStoryForNote } from '@/features/stories/services/pickStories';
 
 import type { Mood } from '../model/mood';
 import type { Note } from '../store';
@@ -28,6 +28,7 @@ const CLOSERS = [
 export async function generateLiboReply(
   note: Note,
   answers: OnboardingAnswers,
+  opts: { recentStoryIds?: string[] } = {},
 ): Promise<{ text: string; story: Story }> {
   const mood = note.mood ?? 'calm';
   const firstLine = note.title || note.body.split(/[.!?\n]/)[0]?.trim() || '';
@@ -38,9 +39,11 @@ export async function generateLiboReply(
   const closer = CLOSERS[note.body.length % CLOSERS.length] ?? CLOSERS[0];
   const text = `${OPENERS[mood]}${echo} ${closer}`;
 
-  const [story] = pickStories(answers, { mood, count: 1 });
+  const story = pickStoryForNote(`${note.title} ${note.body}`, answers, {
+    mood,
+    recent: opts.recentStoryIds,
+  });
   // A short pause feels like Libo is reading; the real API will take a similar time.
   await new Promise((r) => setTimeout(r, 1600));
-  if (!story) throw new Error('Story catalogue is empty');
   return { text, story };
 }

@@ -1,0 +1,80 @@
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { AppText, Header, Icon, Screen, type IconName } from '@/components/ui';
+import { colors, PAGE_PADDING, radius } from '@/theme';
+
+const POINTS: { icon: IconName; title: string; body: string }[] = [
+  {
+    icon: 'lock',
+    title: 'Your notes stay on this phone',
+    body: 'Notes, moods and Libo’s replies are stored on your device. Nobody at Libo reads them.',
+  },
+  {
+    icon: 'chat',
+    title: 'Libo’s replies',
+    body: 'Right now Libo writes its replies on your phone. If that changes, we’ll ask first, and you can turn replies off in Settings.',
+  },
+  {
+    icon: 'mail',
+    title: 'No posts, no spam',
+    body: 'Libo never posts anything for you and never emails you without asking.',
+  },
+  {
+    icon: 'trash',
+    title: 'You can leave anytime',
+    body: 'Export your notes or delete everything from Settings. Deleting is permanent.',
+  },
+  {
+    icon: 'heart',
+    title: 'Not a replacement for care',
+    body: 'Libo is a journal, not a therapist. If you are in crisis in India, call Tele-MANAS on 14416, or 112 in an emergency.',
+  },
+];
+
+export function PrivacyScreen() {
+  return (
+    <Screen background="surfaceMuted">
+      <Header onBack={() => router.back()} title="Privacy" />
+      <ScrollView contentContainerStyle={styles.content}>
+        <AppText variant="titleBold">What you write here stays between us.</AppText>
+        {POINTS.map((p) => (
+          <View key={p.title} style={styles.card}>
+            <View style={styles.icon}>
+              <Icon name={p.icon} size={18} />
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="label">{p.title}</AppText>
+              <AppText variant="bodySmall" color="inkMuted">
+                {p.body}
+              </AppText>
+            </View>
+          </View>
+        ))}
+        <AppText variant="caption" color="inkQuiet">
+          The full privacy policy and terms will be linked here before Libo launches on the stores.
+        </AppText>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 40, gap: 14 },
+  card: {
+    flexDirection: 'row',
+    gap: 14,
+    padding: 16,
+    borderRadius: radius.lg,
+    backgroundColor: colors.white,
+  },
+  icon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flex: { flex: 1, gap: 4 },
+});

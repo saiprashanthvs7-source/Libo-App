@@ -7,7 +7,7 @@ import { colors, radius } from '@/theme';
 
 import { AppText } from './AppText';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'ghostLight' | 'cream';
 
 type Props = {
   label: string;
@@ -17,6 +17,8 @@ type Props = {
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** 44-pt height for buttons inside cards. */
+  compact?: boolean;
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -30,6 +32,7 @@ export const Button = memo(function Button({
   icon,
   style,
   accessibilityHint,
+  compact,
 }: Props) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -60,6 +63,10 @@ export const Button = memo(function Button({
         isPrimary && styles.primary,
         variant === 'secondary' && styles.secondary,
         variant === 'ghost' && styles.ghost,
+        variant === 'ghostLight' && styles.ghost,
+        variant === 'light' && styles.light,
+        variant === 'cream' && styles.cream,
+        compact && styles.compact,
         disabled && styles.disabled,
         animated,
         style,
@@ -67,7 +74,10 @@ export const Button = memo(function Button({
     >
       <View style={styles.row}>
         {icon}
-        <AppText variant="button" color={isPrimary ? 'white' : 'ink'}>
+        <AppText
+          variant={compact ? 'label' : 'button'}
+          color={isPrimary ? 'white' : variant === 'ghostLight' ? 'line' : 'ink'}
+        >
           {label}
         </AppText>
       </View>
@@ -90,6 +100,9 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   ghost: { backgroundColor: 'transparent', height: 44 },
+  light: { backgroundColor: colors.white },
+  cream: { backgroundColor: colors.cream },
+  compact: { height: 44, paddingHorizontal: 18 },
   disabled: { opacity: 0.35 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

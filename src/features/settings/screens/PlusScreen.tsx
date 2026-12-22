@@ -1,0 +1,248 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
+import { AppText, Button, Icon, IconButton, Screen } from '@/components/ui';
+import { addDays, shortDate } from '@/lib/date';
+import { haptics } from '@/lib/haptics';
+import { colors, PAGE_PADDING, radius } from '@/theme';
+
+import { useSettingsStore, type Plan } from '../store';
+
+/** The one set of benefit lines every paywall uses (free tier stays generous). */
+export const PLUS_BENEFITS = [
+  {
+    icon: 'book' as const,
+    title: 'Every story made from your notes',
+    sub: 'Free gets one “For you” story a week',
+  },
+  {
+    icon: 'music' as const,
+    title: 'All Me time sounds and lengths',
+    sub: '3, 5 or 10 minutes, every sound',
+  },
+  { icon: 'calendar' as const, title: 'A monthly look-back of your wall', sub: 'Coming soon' },
+];
+
+export const FREE_FOREVER = [
+  'All your notes and Libo’s replies',
+  'Paws, streak and mood history',
+  'Me time with 3 sounds',
+  'Every story in the collections',
+];
+
+/**
+ * Libo+ paywall (one component for every entry point). Purchases are a stub
+ * until RevenueCat is wired; the copy and plan cards are final.
+ */
+export function PlusScreen() {
+  const [plan, setPlan] = useState<Plan>('yearly');
+  const setPlus = useSettingsStore((s) => s.setPlus);
+  const trialEnds = addDays(new Date(), 7);
+
+  const start = () => {
+    haptics.success();
+    setPlus({
+      plan,
+      since: new Date().toISOString(),
+      trialEnds: plan === 'yearly' ? trialEnds.toISOString() : undefined,
+    });
+    router.back();
+  };
+
+  return (
+    <Screen>
+      <View style={styles.top}>
+        <IconButton name="close" label="Not now" onPress={() => router.back()} />
+        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={10}>
+          <AppText variant="caption" color="inkQuiet">
+            Restore
+          </AppText>
+        </Pressable>
+      </View>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Animated.View entering={FadeInDown.duration(400)} style={styles.head}>
+          <AppText variant="eyebrow" color="inkQuiet">
+            LIBO+
+          </AppText>
+          <AppText variant="titleBold">Everything Libo can do for you.</AppText>
+        </Animated.View>
+
+        <View style={styles.benefits}>
+          {PLUS_BENEFITS.map((b) => (
+            <View key={b.title} style={styles.benefit}>
+              <View style={styles.bIcon}>
+                <Icon name={b.icon} size={18} />
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="label">{b.title}</AppText>
+                <AppText variant="caption" color="inkQuiet">
+                  {b.sub}
+                </AppText>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <PlanCard
+          selected={plan === 'yearly'}
+          onPress={() => setPlan('yearly')}
+          title="Yearly · 7 days free"
+          price="₹1,499/year · about ₹4 a day"
+          side="₹125/mo"
+          tag="50% OFF"
+        />
+        <PlanCard
+          selected={plan === 'monthly'}
+          onPress={() => setPlan('monthly')}
+          title="Monthly"
+          price="Billed monthly · no trial"
+          side="₹249/mo"
+        />
+
+        {plan === 'yearly' ? (
+          <View style={styles.timeline}>
+            <AppText variant="caption" color="inkMuted">{`Today: everything opens · ₹0`}</AppText>
+            <AppText
+              variant="caption"
+              color="inkMuted"
+            >{`Day 5: we remind you the trial is ending`}</AppText>
+            <AppText
+              variant="caption"
+              color="inkMuted"
+            >{`${shortDate(trialEnds)}: ₹1,499 for the year, unless you cancel`}</AppText>
+          </View>
+        ) : null}
+
+        <View style={styles.free}>
+          <AppText variant="eyebrow" color="inkQuiet">
+            FREE, ALWAYS
+          </AppText>
+          {FREE_FOREVER.map((f) => (
+            <View key={f} style={styles.freeRow}>
+              <Icon name="check" size={16} color="success" strokeWidth={2.2} />
+              <AppText variant="bodySmall" color="inkSoft">
+                {f}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+      <View style={styles.footer}>
+        <Button
+          label={plan === 'yearly' ? 'Start 7 days free' : 'Get Libo+ monthly'}
+          onPress={start}
+        />
+        <AppText variant="caption" color="inkQuiet" align="center">
+          {`Billed through ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'}. Cancel anytime.`}
+        </AppText>
+      </View>
+    </Screen>
+  );
+}
+
+function PlanCard({
+  selected,
+  onPress,
+  title,
+  price,
+  side,
+  tag,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  title: string;
+  price: string;
+  side: string;
+  tag?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={() => {
+        haptics.select();
+        onPress();
+      }}
+      style={[styles.plan, selected && styles.planOn]}
+    >
+      <View style={[styles.radio, selected && styles.radioOn]}>
+        {selected ? <View style={styles.radioDot} /> : null}
+      </View>
+      <View style={styles.flex}>
+        <AppText variant="label">{title}</AppText>
+        <AppText variant="caption" color="inkQuiet">
+          {price}
+        </AppText>
+      </View>
+      <View style={styles.side}>
+        {tag ? (
+          <View style={styles.tag}>
+            <AppText variant="eyebrow" color="white" style={styles.tagText}>
+              {tag}
+            </AppText>
+          </View>
+        ) : null}
+        <AppText variant="label">{side}</AppText>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, gap: 2 },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: PAGE_PADDING - 4,
+    height: 56,
+  },
+  content: { paddingHorizontal: PAGE_PADDING, paddingBottom: 24, gap: 14 },
+  head: { gap: 6, marginBottom: 6 },
+  benefits: { gap: 14, marginBottom: 10 },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plan: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.divider,
+  },
+  planOn: { borderColor: colors.black },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOn: { borderColor: colors.black },
+  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.black },
+  side: { alignItems: 'flex-end', gap: 4 },
+  tag: { backgroundColor: colors.black, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  tagText: { fontSize: 9 },
+  timeline: { gap: 4, paddingHorizontal: 4 },
+  free: {
+    marginTop: 8,
+    padding: 16,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceMuted,
+    gap: 8,
+  },
+  freeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  footer: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12, gap: 8 },
+});

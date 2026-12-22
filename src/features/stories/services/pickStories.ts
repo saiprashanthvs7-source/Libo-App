@@ -55,3 +55,69 @@ export function pickStories(
   }
   return picked;
 }
+
+/** Words in a note that point straight at one story. First match wins. */
+const NOTE_KEYWORDS: { words: string[]; storyId: string }[] = [
+  { words: ['sleep', 'insomnia', 'awake', 'night', '3am', '2am'], storyId: 'loud-at-night' },
+  {
+    words: ['exam', 'viva', 'test', 'study', 'studies', 'assignment', 'semester'],
+    storyId: 'exam-brain',
+  },
+  {
+    words: ['said yes', 'saying yes', 'people please', "couldn't say no", 'couldn’t say no'],
+    storyId: 'why-yes-heavy',
+  },
+  {
+    words: ['work', 'office', 'boss', 'meeting', 'deadline', 'inbox', 'shift', 'client'],
+    storyId: 'work-follows-home',
+  },
+  {
+    words: ['mom', 'mum', 'dad', 'parents', 'family', 'brother', 'sister'],
+    storyId: 'family-weather',
+  },
+  {
+    words: ['reply', 'texted', 'text back', 'seen', 'crush', 'boyfriend', 'girlfriend', 'partner'],
+    storyId: 'missing-someone',
+  },
+  { words: ['friend', 'friends', 'lonely', 'alone'], storyId: 'friends-drift' },
+  { words: ['money', 'rent', 'salary', 'debt', 'loan', 'emi', 'bills'], storyId: 'money-weight' },
+  {
+    words: ['headache', 'tired', 'sick', 'body', 'jaw', 'chest', 'health'],
+    storyId: 'body-signals',
+  },
+  {
+    words: ['embarrass', 'awkward', 'everyone saw', 'judged', 'stupid thing'],
+    storyId: 'spotlight-effect',
+  },
+  { words: ['future', 'tomorrow', 'what if', 'worried', 'worry'], storyId: 'worrying-about-later' },
+  {
+    words: ['hate myself', 'my fault', 'failure', 'not good enough', 'useless'],
+    storyId: 'kind-to-yourself',
+  },
+  {
+    words: ['unfinished', 'to-do', 'todo', 'pending', 'procrastinat'],
+    storyId: 'unfinished-loops',
+  },
+];
+
+/**
+ * The story Libo attaches to a note: a keyword match from the note itself,
+ * else the best fit for the answers and mood, skipping stories picked recently.
+ */
+export function pickStoryForNote(
+  text: string,
+  answers: OnboardingAnswers,
+  opts: { mood?: Mood | null; recent?: string[] } = {},
+): Story {
+  const recent = opts.recent ?? [];
+  const t = ` ${text.toLowerCase()} `;
+  for (const k of NOTE_KEYWORDS) {
+    if (recent.includes(k.storyId)) continue;
+    if (k.words.some((w) => t.includes(w))) {
+      const s = STORIES.find((x) => x.id === k.storyId);
+      if (s) return s;
+    }
+  }
+  const ranked = pickStories(answers, { mood: opts.mood, count: STORIES.length });
+  return ranked.find((s) => !recent.includes(s.id)) ?? ranked[0] ?? STORIES[0]!;
+}
