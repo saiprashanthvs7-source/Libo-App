@@ -46,7 +46,7 @@ function createKV(): { kv: KV; persistent: boolean } {
     };
   } catch {
     if (__DEV__) {
-      // eslint-disable-next-line no-console
+       
       console.warn('[storage] MMKV is not available in this build; using in-memory storage.');
     }
     return { kv: createMemoryKV(), persistent: false };
