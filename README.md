@@ -5,13 +5,24 @@ Built with Expo (SDK 58), React Native and TypeScript.
 
 **Phase 1 (this branch):** onboarding, from the splash screen to the first Home.
 
-## Run it
+## Run it on your phone (no Android Studio needed)
+
+Libo uses native libraries (MMKV storage, among others) that Expo Go doesn't include, so it runs in its own development app, built once in Expo's cloud.
 
 ```bash
 npm install
-npx expo run:ios      # or: npx expo run:android  (development build: MMKV, Lottie and haptics are native)
-npx expo start --web  # quick look in a browser
+npx eas-cli@latest login                                            # free expo.dev account
+npx eas-cli@latest build --profile development --platform android   # ~15 min, once
 ```
+
+Scan the QR code the build prints, then download and install the APK. After that, every day:
+
+```bash
+npx expo start          # scan the QR with your phone camera; same Wi-Fi as the laptop
+npx expo start --tunnel # if the phone can't reach the laptop
+```
+
+Rebuild only when a new native library is added. For a quick look in a browser: `npx expo start --web`.
 
 Checks to run before every PR:
 
