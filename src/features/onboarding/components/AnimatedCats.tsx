@@ -1,8 +1,8 @@
-import { memo, useEffect } from 'react';
-import { View } from 'react-native';
+import { memo, useEffect, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
-  useAnimatedProps,
+  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -11,47 +11,57 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import { HELLO_CAT } from '../art/helloCat';
 import { ME_TIME_CAT } from '../art/meTimeCat';
 
-const AnimatedG = Animated.createAnimatedComponent(G);
-const AnimatedRect = Animated.createAnimatedComponent(Rect);
+/*
+ * Every moving part is its own full-size SVG layer inside an Animated.View, and only
+ * the View moves (rotate, translate, opacity). Nothing animates inside the SVG itself,
+ * which on Android could leave parts of the cat blank after the first frames.
+ */
 
 type P = { d: string; fill: string; opacity?: number };
 const draw = (p: P, key: string | number) => (
   <Path key={key} d={p.d} fill={p.fill} fillOpacity={p.opacity} />
 );
 
-/** A rotation about (cx, cy), as an SVG transform array for animated props. */
-function spin(deg: number, cx: number, cy: number) {
-  'worklet';
-  return [
-    { translateX: cx },
-    { translateY: cy },
-    { rotate: `${deg}deg` },
-    { translateX: -cx },
-    { translateY: -cy },
-  ];
+/** One full-size layer with the art's own viewBox. */
+function Layer({
+  viewBox,
+  style,
+  children,
+}: {
+  viewBox: string;
+  style?: ReturnType<typeof useAnimatedStyle>;
+  children: ReactNode;
+}) {
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox={viewBox}>
+        {children}
+      </Svg>
+    </Animated.View>
+  );
 }
 
-/** Repeating blink: lids drop for ~200 ms every few seconds, sometimes twice. */
+/** Repeating blink: 0 open, 1 shut, for ~150 ms every few seconds, sometimes twice. */
 function useBlink(reduce: boolean) {
   const lid = useSharedValue(0);
   useEffect(() => {
     if (reduce) return;
-    const close = withTiming(1, { duration: 90, easing: Easing.in(Easing.quad) });
-    const open = withTiming(0, { duration: 130, easing: Easing.out(Easing.quad) });
+    const shut = withTiming(1, { duration: 40 });
+    const open = withDelay(130, withTiming(0, { duration: 60 }));
     lid.value = withDelay(
-      900,
+      1200,
       withRepeat(
         withSequence(
-          close,
+          shut,
           open,
-          withDelay(2600, close),
+          withDelay(2800, shut),
           open,
-          withDelay(120, close),
+          withDelay(160, shut),
           open,
           withDelay(3200, withTiming(0, { duration: 0 })),
         ),
@@ -82,47 +92,37 @@ function useSway(reduce: boolean, duration: number, delay = 0) {
   return v;
 }
 
-/** One eyelid: a dark rect that grows down inside the eye's own shape. */
-function Lid({
-  id,
-  eye,
-  box,
-  color,
-  lid,
-}: {
-  id: string;
-  eye: string;
-  box: [number, number, number, number];
-  color: string;
-  lid: SharedValue<number>;
-}) {
-  const [x, y, w, h] = box;
-  const props = useAnimatedProps(() => ({ height: h * lid.value }));
-  return (
-    <>
-      <Defs>
-        <ClipPath id={id}>
-          <Path d={eye} />
-        </ClipPath>
-      </Defs>
-      <G clipPath={`url(#${id})`}>
-        <AnimatedRect x={x} y={y} width={w} animatedProps={props} fill={color} />
-      </G>
-    </>
-  );
+/** A rotation about an art-space point (px, py), for a layer `s` px per art unit. */
+function useTurn(v: SharedValue<number>, deg: number, px: number, py: number, s: number) {
+  return useAnimatedStyle(() => ({
+    transformOrigin: [px * s, py * s, 0],
+    transform: [{ rotate: `${v.value * deg}deg` }],
+  }));
 }
 
+// ── Hello cat ────────────────────────────────────────────────────────────────
+
+/** The tail, cut along the body's left edge so it can swing from its root. */
+const HELLO_EDGE = 'M118 536L118 492L97 462L89 432L92 402L100 370L110 330L112 300L0 300L0 536Z';
+/** The tail layer sits under the body and reaches a little past the cut, so no seam shows. */
+const HELLO_TAIL = 'M123 536L123 490L102 461L94 432L97 402L105 370L115 330L117 300L0 300L0 536Z';
+const HELLO_REST = `M-10 -10H470V550H-10Z ${HELLO_EDGE}`;
+/** Closed eyes: soft smiling lines, like the Me time cat. */
+const HELLO_SHUT_L = 'M183 162Q207 180 231 162';
+const HELLO_SHUT_R = 'M261 139Q285 157 309 139';
+
 /**
- * "Hi, I'm Libo": the sitting cat from hi-i-am-libo.svg, alive. Libo blinks, wags its
- * tail from the base, glances down at you every few seconds, and the little "hi" lines
- * by its raised paw flicker.
+ * "Hi, I'm Libo" (hi-i-am-libo.svg), alive: Libo blinks, wags its tail from the root,
+ * glances down at you every few seconds, and the little "hi" lines by its paw flicker.
  */
 export const HelloCat = memo(function HelloCat({ width }: { width: number }) {
   const reduce = useReducedMotion();
   const { viewBox, paths } = HELLO_CAT;
   const [, , vw, vh] = viewBox;
+  const vb = viewBox.join(' ');
+  const s = width / vw;
   const lid = useBlink(reduce);
-  const wag = useSway(reduce, 1400);
+  const wag = useSway(reduce, 1300);
   const look = useSharedValue(0);
   const hi = useSharedValue(1);
 
@@ -130,95 +130,118 @@ export const HelloCat = memo(function HelloCat({ width }: { width: number }) {
     if (reduce) return;
     // glance down at you, hold, look back up
     look.value = withDelay(
-      1600,
+      1800,
       withRepeat(
         withSequence(
-          withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }),
-          withDelay(1800, withTiming(0, { duration: 480, easing: Easing.inOut(Easing.cubic) })),
+          withTiming(1, { duration: 380, easing: Easing.out(Easing.cubic) }),
+          withDelay(1700, withTiming(0, { duration: 450, easing: Easing.inOut(Easing.cubic) })),
           withDelay(2600, withTiming(0, { duration: 0 })),
         ),
         -1,
       ),
     );
     hi.value = withRepeat(
-      withSequence(withTiming(0.25, { duration: 500 }), withTiming(1, { duration: 500 })),
+      withSequence(withTiming(0.2, { duration: 520 }), withTiming(1, { duration: 520 })),
       -1,
     );
   }, [look, hi, reduce]);
 
-  // the tail is clipped out of the body and turned about its base
-  const tailProps = useAnimatedProps(() => ({ transform: spin(wag.value * 7, 100, 495) }));
-  const pupilProps = useAnimatedProps(() => ({
-    transform: [{ translateX: -13 * look.value }, { translateY: 46 * look.value }],
+  const tail = useTurn(wag, 6, 112, 512, s);
+  const pupils = useAnimatedStyle(() => ({
+    transform: [{ translateX: -18 * s * look.value }, { translateY: 40 * s * look.value }],
   }));
-  const hiProps = useAnimatedProps(() => ({ opacity: hi.value }));
+  const shut = useAnimatedStyle(() => ({ opacity: lid.value }));
+  const wave = useAnimatedStyle(() => ({ opacity: hi.value }));
 
   const body = paths[0];
-  const pupils = [paths[5], paths[7]];
-  const wave = [paths[10], paths[11], paths[12]];
-  const rest = paths.filter((_, i) => ![0, 5, 7, 10, 11, 12].includes(i));
+  const eyeL = paths[4];
+  const eyeR = paths[6];
+  const still = paths.filter((_, i) => ![0, 5, 7, 10, 11, 12].includes(i));
 
   return (
     <View
-      style={{ width, height: (width * vh) / vw }}
+      style={{ width, height: width * (vh / vw) }}
       accessible
       accessibilityLabel="Libo waving hello"
     >
-      <Svg width="100%" height="100%" viewBox={viewBox.join(' ')}>
+      <Layer viewBox={vb} style={tail}>
         <Defs>
-          <ClipPath id="helloBody">
-            <Rect x={96} y={0} width={vw} height={vh} />
-            <Rect x={0} y={0} width={vw} height={300} />
-          </ClipPath>
-          <ClipPath id="helloTail">
-            <Rect x={0} y={300} width={98} height={vh} />
+          <ClipPath id="hcTail">
+            <Path d={HELLO_TAIL} />
           </ClipPath>
         </Defs>
-        <G clipPath="url(#helloBody)">{draw(body, 'b')}</G>
-        <AnimatedG animatedProps={tailProps}>
-          <G clipPath="url(#helloTail)">{draw(body, 't')}</G>
-        </AnimatedG>
-        {rest.map((p, i) => draw(p, i))}
-        <AnimatedG animatedProps={pupilProps}>{pupils.map((p, i) => draw(p, `p${i}`))}</AnimatedG>
-        <Lid id="lidL" eye={paths[4].d} box={[165, 118, 84, 84]} color={body.fill} lid={lid} />
-        <Lid id="lidR" eye={paths[6].d} box={[244, 97, 82, 82]} color={body.fill} lid={lid} />
-        <AnimatedG animatedProps={hiProps}>{wave.map((p, i) => draw(p, `w${i}`))}</AnimatedG>
-      </Svg>
+        <G clipPath="url(#hcTail)">{draw(body, 't')}</G>
+      </Layer>
+      <Layer viewBox={vb}>
+        <Defs>
+          <ClipPath id="hcBody">
+            <Path d={HELLO_REST} clipRule="evenodd" />
+          </ClipPath>
+        </Defs>
+        <G clipPath="url(#hcBody)">{draw(body, 'b')}</G>
+        {still.map((p, i) => draw(p, i))}
+      </Layer>
+      <Layer viewBox={vb} style={pupils}>
+        {draw(paths[5], 'pl')}
+        {draw(paths[7], 'pr')}
+      </Layer>
+      <Layer viewBox={vb} style={shut}>
+        <Path d={eyeL.d} fill={body.fill} />
+        <Path d={eyeR.d} fill={body.fill} />
+        <Path d={HELLO_SHUT_L} stroke={eyeL.fill} fill="none" strokeWidth={5} strokeLinecap="round" />
+        <Path d={HELLO_SHUT_R} stroke={eyeR.fill} fill="none" strokeWidth={5} strokeLinecap="round" />
+      </Layer>
+      <Layer viewBox={vb} style={wave}>
+        {paths.filter((_, i) => i >= 10 && i <= 12).map((p, i) => draw(p, i))}
+      </Layer>
     </View>
   );
 });
 
+// ── Me time cat ──────────────────────────────────────────────────────────────
+
 /** A small eighth note, drawn around (0, 0). */
 const NOTE = 'M3 0a4.5 3.4 -20 1 1 -8.6 2.6a4.5 3.4 -20 1 1 8.6 -2.6zM3 0V-17l8 3';
+const ME_EDGE = 'M186 214L230 214L230 330L158 330L160 292L176 270L178 236Z';
+const ME_TAIL = 'M182 214L230 214L230 330L154 330L156 292L172 270L174 236Z';
+const ME_REST = `M-10 -10H232V460H-10Z ${ME_EDGE}`;
+const HEADROOM = 56;
 
+/** One note: rises from the headphones, drifts, fades. `t` is a 0..1 clock. */
 function Note({
   x,
   y,
-  delay,
+  offset,
   clock,
+  s,
 }: {
   x: number;
   y: number;
-  delay: number;
+  offset: number;
   clock: SharedValue<number>;
+  s: number;
 }) {
-  const props = useAnimatedProps(() => {
-    const t = (clock.value + delay) % 1;
-    // rise, fade in quickly, drift, then fade out
+  const style = useAnimatedStyle(() => {
+    const t = (clock.value + offset) % 1;
     const o = t < 0.15 ? t / 0.15 : t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
     return {
       opacity: o,
       transform: [
-        { translateX: x + Math.sin(t * Math.PI * 2) * 4 },
-        { translateY: y - t * 34 },
+        { translateX: (x - 12 + Math.sin(t * Math.PI * 2) * 4) * s },
+        { translateY: (y + HEADROOM - 24 - t * 34) * s },
         { rotate: `${-8 + t * 16}deg` },
       ],
     };
   });
   return (
-    <AnimatedG animatedProps={props}>
-      <Path d={NOTE} fill="#8C8B8B" stroke="#8C8B8B" strokeWidth={1.8} strokeLinecap="round" />
-    </AnimatedG>
+    <Animated.View
+      style={[{ position: 'absolute', width: 24 * s, height: 30 * s }, style]}
+      pointerEvents="none"
+    >
+      <Svg width="100%" height="100%" viewBox="-12 -24 24 30">
+        <Path d={NOTE} fill="#8C8B8B" stroke="#8C8B8B" strokeWidth={1.8} strokeLinecap="round" />
+      </Svg>
+    </Animated.View>
   );
 }
 
@@ -231,8 +254,9 @@ export const MeTimeCat = memo(function MeTimeCat({ width }: { width: number }) {
   const reduce = useReducedMotion();
   const { viewBox, paths } = ME_TIME_CAT;
   const [, , vw, vh] = viewBox;
-  const top = 56; // headroom for the notes
-  const tail = useSway(reduce, 3600);
+  const vb = `0 ${-HEADROOM} ${vw} ${vh + HEADROOM}`;
+  const s = width / vw;
+  const tailSway = useSway(reduce, 3600);
   const whisk = useSway(reduce, 2400, 400);
   const clock = useSharedValue(0);
 
@@ -241,58 +265,66 @@ export const MeTimeCat = memo(function MeTimeCat({ width }: { width: number }) {
     clock.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.linear }), -1);
   }, [clock, reduce]);
 
-  const tailProps = useAnimatedProps(() => ({ transform: spin(tail.value * 4, 183, 240) }));
-  const leftWhisk = useAnimatedProps(() => ({ transform: spin(whisk.value * 5, 34, 104) }));
-  const rightWhisk = useAnimatedProps(() => ({ transform: spin(-whisk.value * 5, 162, 80) }));
+  const tail = useTurn(tailSway, 4, 183, 240 + HEADROOM, s);
+  const leftWhisk = useTurn(whisk, 5, 34, 104 + HEADROOM, s);
+  const rightWhisk = useTurn(whisk, -5, 162, 80 + HEADROOM, s);
 
   const body = paths[0];
-  const right = paths[24];
-  const rest = paths.filter((_, i) => ![0, 24, 28, 29].includes(i));
-  // everything outside the tail, for the static body
-  const notTail = `M-10 -10H${vw + 10}V${vh + 10}H-10Z M186 214L230 214L230 330L158 330L160 292L176 270L178 236Z`;
+  // The eyes and smile are holes in the body; fill them so they stay white on any
+  // background instead of showing the grey screen through.
+  const holes = body.d.split(/(?=M)/).filter((sp) => /^M(98\.9|106\.4|127\.4)/.test(sp));
+  const phones = paths[23];
+  const still = paths.filter((_, i) => ![0, 23, 27, 28].includes(i));
 
   return (
     <View
-      style={{ width, height: (width * (vh + top)) / vw }}
+      style={{ width, height: width * ((vh + HEADROOM) / vw) }}
       accessible
       accessibilityLabel="Libo listening to music"
     >
-      <Svg width="100%" height="100%" viewBox={`0 ${-top} ${vw} ${vh + top}`}>
+      <Layer viewBox={vb} style={tail}>
         <Defs>
-          <ClipPath id="mtBody">
-            <Path d={notTail} clipRule="evenodd" />
-          </ClipPath>
           <ClipPath id="mtTail">
-            <Path d="M186 214L230 214L230 330L158 330L160 292L176 270L178 236Z" />
-          </ClipPath>
-          <ClipPath id="mtWhiskR">
-            <Rect x={163} y={0} width={60} height={vh} />
-          </ClipPath>
-          <ClipPath id="mtPhones">
-            <Rect x={0} y={0} width={163} height={vh} />
+            <Path d={ME_TAIL} />
           </ClipPath>
         </Defs>
-        <AnimatedG animatedProps={tailProps}>
-          <G clipPath="url(#mtTail)">{draw(body, 't')}</G>
-        </AnimatedG>
+        <G clipPath="url(#mtTail)">{draw(body, 't')}</G>
+      </Layer>
+      <Layer viewBox={vb}>
+        <Defs>
+          <ClipPath id="mtBody">
+            <Path d={ME_REST} clipRule="evenodd" />
+          </ClipPath>
+          <ClipPath id="mtPhones">
+            <Path d={`M0 0H163V${vh}H0Z`} />
+          </ClipPath>
+        </Defs>
+        {holes.map((d, i) => (
+          <Path key={`h${i}`} d={d} fill="#FCFCFC" />
+        ))}
         <G clipPath="url(#mtBody)">{draw(body, 'b')}</G>
-        {rest.map((p, i) => draw(p, i))}
-        <G clipPath="url(#mtPhones)">{draw(right, 'r')}</G>
-        <AnimatedG animatedProps={rightWhisk}>
-          <G clipPath="url(#mtWhiskR)">{draw(right, 'rw')}</G>
-        </AnimatedG>
-        <AnimatedG animatedProps={leftWhisk}>
-          {draw(paths[28], 'l1')}
-          {draw(paths[29], 'l2')}
-        </AnimatedG>
-        {!reduce && (
-          <>
-            <Note x={48} y={10} delay={0} clock={clock} />
-            <Note x={104} y={-4} delay={0.33} clock={clock} />
-            <Note x={160} y={12} delay={0.66} clock={clock} />
-          </>
-        )}
-      </Svg>
+        {still.map((p, i) => draw(p, i))}
+        <G clipPath="url(#mtPhones)">{draw(phones, 'ph')}</G>
+      </Layer>
+      <Layer viewBox={vb} style={rightWhisk}>
+        <Defs>
+          <ClipPath id="mtWhiskR">
+            <Path d={`M163 0H230V${vh}H163Z`} />
+          </ClipPath>
+        </Defs>
+        <G clipPath="url(#mtWhiskR)">{draw(phones, 'rw')}</G>
+      </Layer>
+      <Layer viewBox={vb} style={leftWhisk}>
+        {draw(paths[27], 'l1')}
+        {draw(paths[28], 'l2')}
+      </Layer>
+      {!reduce && (
+        <>
+          <Note x={48} y={10} offset={0} clock={clock} s={s} />
+          <Note x={104} y={-4} offset={0.33} clock={clock} s={s} />
+          <Note x={160} y={12} offset={0.66} clock={clock} s={s} />
+        </>
+      )}
     </View>
   );
 });
