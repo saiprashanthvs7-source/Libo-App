@@ -131,3 +131,4 @@ New native modules in this phase: `expo-notifications` (daily knock) and `expo-k
 - Me time ending: one square lights per minute on its own beat (650 ms each for short sessions, quicker for long ones), each with a rising bell note and a soft haptic, then the closing chime.
 - Sounds: the most-heard effects were re-made to feel softer and more premium (`scripts/synth-premium-sfx.py`): type-tick (every typed line), success-chime, tick, heart-pop, paw-unlock, soft-bell, plus the new glow bells.
 - Confetti now follows Magic UI's "Custom Shapes" example: triangles, squares, coins and dots burst out from one point in three quick shots with no gravity, tumble and fade in about a second (paw unlock, paw collect, story finished, Day 1).
+- Fix: tapping the story card on Libo's first reply (during onboarding) no longer restarts onboarding. The story opens at `/first-story/[id]` inside onboarding; finishing or closing it goes on to Day 1, then sign-up and Home.

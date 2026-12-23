@@ -18,6 +18,10 @@ export default function OnboardingLayout() {
       <Stack.Screen name="reading" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="reply" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="day-one" options={{ animation: 'fade', gestureEnabled: false }} />
+      <Stack.Screen
+        name="first-story/[id]"
+        options={{ animation: 'fade', contentStyle: { backgroundColor: colors.black } }}
+      />
     </Stack>
   );
 }

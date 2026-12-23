@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePathname } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -32,10 +32,15 @@ const TICK_MS = 50;
  * segment fills at the top. Press and hold anywhere to pause (nothing covers the text); tap right for next,
  * left for back. The last page waits for a tap. Finishing is the peak-end moment:
  * confetti, a chime and the celebration haptic (or the paw screen, if one was earned).
+ *
+ * The same reader runs during onboarding at /first-story/[id] (the app routes are
+ * locked until sign-up). There, closing or finishing goes on to Day 1.
  */
 export function StoryReaderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const story = STORY_BY_ID[id];
+  /** The first story, opened from Libo's reply before sign-up (route /first-story/[id]). */
+  const inOnboarding = usePathname().startsWith('/first-story');
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
   const [done, setDone] = useState(false);
@@ -93,11 +98,23 @@ export function StoryReaderScreen() {
 
   if (!story) return null;
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/stories'));
+  const close = () => {
+    // during onboarding the story is a side trip: carry on to Day 1, never back to the start
+    if (inOnboarding) router.replace('/day-one');
+    else if (router.canGoBack()) router.back();
+    else router.replace('/stories');
+  };
 
   const finish = () => {
     markFinished(story.id);
     const fresh = checkPaws();
+    if (inOnboarding) {
+      // any paw earned waits on Home; Day 1 is the celebration here
+      playChime();
+      haptics.celebrate();
+      router.replace('/day-one');
+      return;
+    }
     if (fresh.length) {
       router.replace(pawHref(fresh[0], 'story'));
       return;

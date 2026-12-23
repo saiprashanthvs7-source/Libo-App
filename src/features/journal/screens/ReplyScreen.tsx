@@ -29,7 +29,7 @@ export function ReplyScreen() {
   const leave = (to?: 'story') => {
     const pending = useRewardsStore.getState().pending;
     if (to === 'story' && story) {
-      router.replace(`/story/${story.id}`);
+      router.replace(flow.inApp ? `/story/${story.id}` : `/first-story/${story.id}`);
       return;
     }
     if (flow.inApp && pending.length) {
