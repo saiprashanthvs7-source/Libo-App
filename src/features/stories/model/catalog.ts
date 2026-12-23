@@ -1,4 +1,7 @@
+import type { StoryCoverName } from '@/constants/assets';
 import type { Coping, Loudest, Reason, Topic } from '@/features/onboarding/model/types';
+
+import { MORE_STORIES } from './catalogMore';
 
 export type StoryShapeName = 'cube' | 'stack' | 'pyramid' | 'cylinder' | 'sphere';
 
@@ -34,6 +37,8 @@ export type Story = {
   author: string;
   readMinutes: number;
   shape: StoryShapeName;
+  /** Optional cover art (assets/images/stories); the shape is the fallback. */
+  cover?: StoryCoverName;
   tags: StoryTag[];
   slides: StorySlide[];
   ending: StoryEnding;
@@ -863,6 +868,8 @@ export const STORIES: Story[] = [
   },
 ];
 
+STORIES.push(...MORE_STORIES);
+
 export const STORY_BY_ID: Record<string, Story> = Object.fromEntries(STORIES.map((s) => [s.id, s]));
 
 export const COLLECTIONS: Collection[] = [
@@ -919,6 +926,35 @@ export const COLLECTIONS: Collection[] = [
     ],
   },
 ];
+
+COLLECTIONS.unshift(
+  {
+    id: 'old-wisdom',
+    title: 'Old wisdom, new days',
+    subtitle: 'Plato, Seneca, Epictetus, Aristotle, Nietzsche and Jung, for tonight',
+    storyIds: [
+      'turning-around-in-the-cave',
+      'life-is-long-if-you-use-it',
+      'only-some-things-are-yours',
+      'you-become-what-you-repeat',
+      'a-why-makes-the-how-lighter',
+      'meeting-your-shadow',
+    ],
+  },
+  {
+    id: 'famous-experiments',
+    title: 'Famous experiments',
+    subtitle: 'What psychology and brain science found, in two minutes',
+    storyIds: [
+      'the-marshmallow-test',
+      'how-endings-colour-memories',
+      'the-taxi-drivers-brains',
+      'a-wandering-mind',
+      'walking-for-ideas',
+      'hope-can-be-learned',
+    ],
+  },
+);
 
 export const COLLECTION_BY_ID: Record<string, Collection> = Object.fromEntries(
   COLLECTIONS.map((c) => [c.id, c]),

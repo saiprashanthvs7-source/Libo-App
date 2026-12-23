@@ -33,7 +33,6 @@ import { PrimeCard } from '../components/PrimeCard';
 import { RewardChip } from '../components/RewardChip';
 import { RoomBackdrop } from '../components/RoomBackdrop';
 import { TAB_BAR_HEIGHT } from '../components/TabBar';
-import { WallNotes } from '../components/WallNotes';
 import { useKnockTime } from '../hooks/useKnockTime';
 import { primeHeadline, selectPrime } from '../model/prime';
 
@@ -123,10 +122,7 @@ export function HomeScreen() {
           ) : null}
         </Animated.View>
 
-        <View style={styles.wall}>
-          {notes.length > 0 ? <WallNotes notes={notes} /> : null}
-          {isNew ? <BigWrite /> : null}
-        </View>
+        <View style={styles.wall}>{isNew ? <BigWrite /> : null}</View>
 
         {isNew ? (
           <AppText variant="caption" color="inkQuiet" align="center" style={styles.private}>

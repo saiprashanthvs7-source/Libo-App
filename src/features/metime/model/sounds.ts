@@ -1,23 +1,42 @@
 import type { AmbienceName } from '@/constants/assets';
 
-export type MeTimeSound = { id: AmbienceName | 'silence'; label: string; free: boolean };
+export type SoundCategory = 'music' | 'nature' | 'cosy' | 'quiet';
+
+export type MeTimeSound = {
+  id: AmbienceName | 'silence';
+  label: string;
+  free: boolean;
+  category: SoundCategory;
+};
+
+export const SOUND_CATEGORIES: { id: SoundCategory; label: string }[] = [
+  { id: 'music', label: 'Soothing music' },
+  { id: 'nature', label: 'Nature' },
+  { id: 'cosy', label: 'Cosy' },
+  { id: 'quiet', label: 'Quiet' },
+];
 
 /**
- * Free tier: four sounds plus silence. Paws unlock a few more (see rewards).
- * Calm garden (a slow warm pad with sparse soft bells) is the default.
+ * Soft music and gentle nature, no harsh noise. Free: Calm garden, Soft piano,
+ * Gentle stream and silence. The rest unlock with paws or Libo+, and anyone can play
+ * a 20-second preview first.
  */
 export const ME_TIME_SOUNDS: MeTimeSound[] = [
-  { id: 'calmGarden', label: 'Calm garden', free: true },
-  { id: 'rainOnWindow', label: 'Rain on window', free: true },
-  { id: 'oceanHush', label: 'Ocean hush', free: true },
-  { id: 'brownNoise', label: 'Brown noise', free: true },
-  { id: 'softPiano', label: 'Soft piano', free: false },
-  { id: 'forestMorning', label: 'Forest morning', free: false },
-  { id: 'singingBowl', label: 'Singing bowl', free: false },
-  { id: 'kettleAndRain', label: 'Kettle & rain', free: false },
-  { id: 'catPurr', label: 'Cat purr', free: false },
-  { id: 'silence', label: 'Silence', free: true },
+  { id: 'calmGarden', label: 'Calm garden', free: true, category: 'music' },
+  { id: 'softPiano', label: 'Soft piano', free: true, category: 'music' },
+  { id: 'warmPads', label: 'Warm pads', free: false, category: 'music' },
+  { id: 'guitarLullaby', label: 'Guitar lullaby', free: false, category: 'music' },
+  { id: 'nightLofi', label: 'Night lo-fi', free: false, category: 'music' },
+  { id: 'singingBowls', label: 'Singing bowls', free: false, category: 'music' },
+  { id: 'gentleStream', label: 'Gentle stream', free: true, category: 'nature' },
+  { id: 'forestMorning', label: 'Forest morning', free: false, category: 'nature' },
+  { id: 'nightCrickets', label: 'Night crickets', free: false, category: 'nature' },
+  { id: 'catPurr', label: 'Cat purr', free: false, category: 'cosy' },
+  { id: 'silence', label: 'Silence', free: true, category: 'quiet' },
 ];
+
+/** How long a locked sound plays before Libo+ is offered. */
+export const PREVIEW_SECONDS = 20;
 
 export const soundLabel = (id: MeTimeSound['id']) =>
   ME_TIME_SOUNDS.find((s) => s.id === id)?.label ?? '';

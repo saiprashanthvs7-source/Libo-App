@@ -7,6 +7,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius } from '@/theme';
 
 import type { Story } from '../model/catalog';
+import { StoryCoverBg } from './StoryCover';
 import { StoryShape } from './StoryShape';
 
 export const TILE_WIDTH = 148;
@@ -42,6 +43,7 @@ export const StoryTile = memo(function StoryTile({
         pressed && styles.pressed,
       ]}
     >
+      <StoryCoverBg story={story} fade={0.4} />
       <View style={styles.top}>
         {eyebrow ? (
           <View style={styles.eyebrow}>
@@ -66,7 +68,7 @@ export const StoryTile = memo(function StoryTile({
           >{`${story.readMinutes} min`}</AppText>
         )}
       </View>
-      <View style={styles.shape}>
+      <View style={[styles.shape, story.cover ? styles.hidden : null]}>
         <StoryShape shape={story.shape} size={width * 0.42} />
       </View>
       <View style={styles.text}>
@@ -82,11 +84,13 @@ export const StoryTile = memo(function StoryTile({
 });
 
 const styles = StyleSheet.create({
+  hidden: { opacity: 0 },
   tile: {
     borderRadius: radius.lg,
     backgroundColor: colors.black,
     padding: 12,
     justifyContent: 'space-between',
+    overflow: 'hidden',
   },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   top: {

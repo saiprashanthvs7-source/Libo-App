@@ -132,3 +132,12 @@ New native modules in this phase: `expo-notifications` (daily knock) and `expo-k
 - Sounds: the most-heard effects were re-made to feel softer and more premium (`scripts/synth-premium-sfx.py`): type-tick (every typed line), success-chime, tick, heart-pop, paw-unlock, soft-bell, plus the new glow bells.
 - Confetti now follows Magic UI's "Custom Shapes" example: triangles, squares, coins and dots burst out from one point in three quick shots with no gravity, tumble and fade in about a second (paw unlock, paw collect, story finished, Day 1).
 - Fix: tapping the story card on Libo's first reply (during onboarding) no longer restarts onboarding. The story opens at `/first-story/[id]` inside onboarding; finishing or closing it goes on to Day 1, then sign-up and Home.
+
+### Update 1 (Figma "Update 1")
+
+- **Intro cats are animated SVGs** (`assets/images/cats/svg`, compiled by `scripts/svg_paths.py`): "Hi, I'm Libo" blinks, wags its tail and glances down; the Me time cat's whiskers and tail sway while music notes rise and fade.
+- **Building your wall** pauses before the last two rows to ask "Is this right for you?" (yes, or tweak topics and minutes).
+- **Home** has no journal cards on the wall; the Marcus pole ends in a rounded cap; the Me time ending says each lit square is a minute she gave herself.
+- **Me time sounds**: soothing music made with Magnific (Lyria) and gentle nature (ElevenLabs), grouped as Soothing music, Nature, Cosy and Quiet. Rain, ocean hush, brown noise and kettle are gone. Locked sounds play a 20-second preview, then offer Libo+.
+- **Stories**: 12 new reads in two collections, *Old wisdom, new days* (Plato, Seneca, Epictetus, Aristotle, Nietzsche, Jung) and *Famous experiments* (marshmallow test, peak-end rule, London taxi drivers, wandering mind, walking, learned hope), with Magnific covers in the Libo style.
+- **Paws: 30 on a gentle ladder** in four tiers (first steps, first week, a habit forming, the devoted). 18 new paws drawn with Magnific in the same sticker style and traced to vectors (`scripts/vectorize_paw.py`, then `scripts/paw_svg.py`).

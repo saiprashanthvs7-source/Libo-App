@@ -222,17 +222,15 @@ export function MeTimeSummaryScreen() {
             ))}
           </View>
           <AppText variant="caption" color="inkQuiet" align="center">
-            {short
-              ? `Each square is one minute. Rounded up from ${mmss(session.seconds)}.`
-              : 'Each square is one minute. The light ones were yours.'}
+            {'Every lit square is a minute you gave to yourself.'}
           </AppText>
         </Animated.View>
 
         <Animated.View entering={FadeIn.duration(600).delay(lightsDone + 300)}>
           <AppText variant="label" color="white" align="center" style={styles.line}>
             {short
-              ? 'Short, and still yours. Every minute counts.'
-              : 'Time spent on yourself never goes wasted.'}
+              ? 'You stopped for you, even briefly. You deserved that.'
+              : 'You showed up for yourself today. You deserved every minute.'}
           </AppText>
         </Animated.View>
       </ScrollView>

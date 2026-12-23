@@ -12,6 +12,7 @@ import { colors, PAGE_PADDING } from '@/theme';
 
 import { CountdownRing } from '../components/CountdownRing';
 import { SoundSheet } from '../components/SoundSheet';
+import { PREVIEW_SECONDS, soundLabel, type MeTimeSound } from '../model/sounds';
 import { LineCycler } from '../components/LineCycler';
 import { useMeTimeStore } from '../store';
 
@@ -45,7 +46,23 @@ export function MeTimeSessionScreen() {
   const finished = elapsed >= total;
   const rang = useRef(false);
 
-  useMeTimeAmbience(sound === 'silence' ? null : sound, { playing: running && !finished, muted });
+  // A locked sound can be previewed for 20 seconds, then Libo+ is offered.
+  const [preview, setPreview] = useState<MeTimeSound['id'] | null>(null);
+  const [previewAsk, setPreviewAsk] = useState<MeTimeSound['id'] | null>(null);
+  useEffect(() => {
+    if (!preview) return;
+    const t = setTimeout(() => {
+      setPreviewAsk(preview);
+      setPreview(null);
+    }, PREVIEW_SECONDS * 1000);
+    return () => clearTimeout(t);
+  }, [preview]);
+  const playing = preview ?? sound;
+
+  useMeTimeAmbience(playing === 'silence' ? null : playing, {
+    playing: running && !finished,
+    muted: preview ? false : muted,
+  });
 
   // Keep the screen on while the room is open.
   useEffect(() => {
@@ -198,10 +215,37 @@ export function MeTimeSessionScreen() {
         value={sound}
         onClose={() => setSoundSheet(false)}
         onChange={(id) => {
+          setPreview(null);
           useMeTimeStore.getState().setSound(id);
           setMuted(id === 'silence');
         }}
+        previewing={preview}
+        onPreview={(id) => {
+          setSoundSheet(false);
+          setPreview(id);
+        }}
       />
+
+      <Sheet visible={previewAsk != null} tone="dark" onClose={() => setPreviewAsk(null)}>
+        <AppText variant="eyebrow" color="inkQuiet">
+          PREVIEW ENDED
+        </AppText>
+        <AppText variant="heading" color="white">
+          {`Liked ${soundLabel(previewAsk ?? 'silence')}?`}
+        </AppText>
+        <AppText variant="bodySmall" color="line" style={styles.askBody}>
+          Every sound is yours with Libo+, or earn some with paws. Your own sound is back on.
+        </AppText>
+        <Button
+          label="See Libo+"
+          variant="light"
+          onPress={() => {
+            setPreviewAsk(null);
+            router.push('/plus?from=sounds');
+          }}
+        />
+        <Button label="Keep my sound" variant="ghostLight" onPress={() => setPreviewAsk(null)} />
+      </Sheet>
 
       <Sheet
         visible={leaveSheet}
@@ -251,6 +295,7 @@ export function MeTimeSessionScreen() {
 }
 
 const styles = StyleSheet.create({
+  askBody: { marginTop: 6, marginBottom: 16 },
   top: { alignItems: 'center', paddingTop: 12, gap: 12 },
   words: { flex: 1, justifyContent: 'center', paddingHorizontal: PAGE_PADDING + 8 },
   wordsInner: { gap: 12 },

@@ -7,6 +7,7 @@ import { colors, radius } from '@/theme';
 
 import type { Story } from '../model/catalog';
 
+import { StoryCoverBg } from './StoryCover';
 import { StoryShape } from './StoryShape';
 
 export const STORY_CARD_WIDTH = 168;
@@ -30,9 +31,12 @@ export const StoryCard = memo(function StoryCard({
       }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.shape}>
-        <StoryShape shape={story.shape} />
-      </View>
+      <StoryCoverBg story={story} fade={0.35} />
+      {!story.cover && (
+        <View style={styles.shape}>
+          <StoryShape shape={story.shape} />
+        </View>
+      )}
       <View style={styles.body}>
         <AppText variant="eyebrow" color="inkQuiet" style={styles.eyebrow} numberOfLines={1}>
           {`${story.topic.toUpperCase()} · ${story.readMinutes} MIN`}

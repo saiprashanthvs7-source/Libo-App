@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams, usePathname } from 'expo-router';
+import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -10,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText, Button, Confetti, Icon, IconButton, Screen, Shimmer } from '@/components/ui';
+import { images } from '@/constants/assets';
 import { pawHref } from '@/features/rewards/actions';
 import { checkPaws } from '@/features/rewards/progress';
 import { haptics } from '@/lib/haptics';
@@ -188,7 +190,10 @@ export function StoryReaderScreen() {
 
   return (
     <Screen background="black" statusBar="light">
-      <Animated.View style={[styles.bgShape, bg]} pointerEvents="none">
+      <Animated.View
+        style={[styles.bgShape, bg, story.cover ? styles.hidden : null]}
+        pointerEvents="none"
+      >
         <View style={{ opacity: 0.07 }}>
           <StoryShape shape={story.shape} size={width * 0.9} />
         </View>
@@ -216,7 +221,18 @@ export function StoryReaderScreen() {
         <Animated.View key={page} entering={FadeIn.duration(350)} style={styles.page}>
           {page === 0 && (
             <View style={styles.cover}>
-              <StoryShape shape={story.shape} size={120} />
+              {story.cover ? (
+                <View style={styles.coverArt}>
+                  <Image
+                    source={images.storyCovers[story.cover]}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    transition={300}
+                  />
+                </View>
+              ) : (
+                <StoryShape shape={story.shape} size={120} />
+              )}
               <View style={styles.coverText}>
                 <AppText variant="eyebrow" color="inkQuiet">
                   {`${story.topic.toUpperCase()} · ${story.slides.length + 1} SLIDES · ${story.readMinutes} MIN`}
@@ -410,7 +426,9 @@ const styles = StyleSheet.create({
   },
   stage: { flex: 1 },
   page: { flex: 1, paddingHorizontal: PAGE_PADDING, justifyContent: 'center' },
-  cover: { flex: 1, justifyContent: 'space-between', paddingVertical: 32 },
+  cover: { flex: 1, justifyContent: 'space-between', paddingVertical: 32, gap: 20 },
+  coverArt: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', maxHeight: 380 },
+  hidden: { opacity: 0 },
   coverText: { gap: 12 },
   coverTitle: { fontFamily: fonts.display, fontSize: 34, lineHeight: 39, color: colors.white },
   slide: { gap: 16 },

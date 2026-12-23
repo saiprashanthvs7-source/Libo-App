@@ -3,3 +3,5 @@ node_modules
 dist
 assets/**/*.json
 src/features/rewards/model/pawVectors.ts
+src/features/onboarding/art/helloCat.ts
+src/features/onboarding/art/meTimeCat.ts

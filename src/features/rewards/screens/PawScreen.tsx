@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeInUp, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import {
@@ -226,12 +226,11 @@ export function PawScreen() {
         </View>
         {unlocked ? (
           <View style={styles.dotsRow}>
-            <View style={styles.dots}>
-              {PAWS.map((p, i) => (
-                <Dot key={p.id} on={i < count} fresh={fresh && i === count - 1} landed={landed} />
-              ))}
+            <View style={styles.bar}>
+              {/* the bar fills to include this paw once it has landed */}
+              <ProgressBar value={(landed || !fresh ? count : count - 1) / PAWS.length} />
             </View>
-            <AppText variant="caption" color="inkQuiet">{`${count}/12`}</AppText>
+            <AppText variant="caption" color="inkQuiet">{`${count}/${PAWS.length}`}</AppText>
           </View>
         ) : need > 1 ? (
           <View style={styles.dotsRow}>
@@ -276,19 +275,6 @@ export function PawScreen() {
       )}
     </Screen>
   );
-}
-
-/** One of the 12 progress dots. The newest one pops in just after the paw lands. */
-function Dot({ on, fresh, landed }: { on: boolean; fresh: boolean; landed: boolean }) {
-  if (fresh && !landed) return <View style={styles.dot} />;
-  if (fresh)
-    return (
-      <Animated.View
-        entering={ZoomIn.springify().damping(8).delay(650)}
-        style={[styles.dot, styles.dotOn, styles.dotFresh]}
-      />
-    );
-  return <View style={[styles.dot, on && styles.dotOn]} />;
 }
 
 const styles = StyleSheet.create({

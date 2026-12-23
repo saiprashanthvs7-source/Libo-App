@@ -1,30 +1,27 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-import { countLowToCalm, useJournalStore } from '@/features/journal/store';
-import { bestSeconds, useMeTimeStore } from '@/features/metime/store';
+import { useJournalStore } from '@/features/journal/store';
+import { useMeTimeStore } from '@/features/metime/store';
 import { useStoriesStore } from '@/features/stories/store';
-import { computeStreak } from '@/features/streak/model';
 
-import { isKindNote, newlyEarned, type PawId, type ProgressSnapshot } from './model/paws';
+import { newlyEarned, type PawId, type ProgressSnapshot } from './model/paws';
+import { buildSnapshot } from './model/snapshot';
 import { useRewardsStore } from './store';
 
 function snapshotFrom(): ProgressSnapshot {
   const j = useJournalStore.getState();
   const m = useMeTimeStore.getState();
   const st = useStoriesStore.getState();
-  const streak = computeStreak(j.litDays, j.restDays);
-  return {
-    notesWritten: j.notes.length,
-    kindNotes: j.notes.filter((n) => !n.flagged && isKindNote(`${n.title} ${n.body}`)).length,
-    storiesSaved: st.saved.length,
-    storiesFinished: Object.keys(st.finished).length,
-    meTimeSessions: m.sessions.filter((s) => s.seconds >= 60).length,
-    bestMeTimeSeconds: bestSeconds(m.sessions),
-    streak: Math.max(streak.current, streak.best),
-    voiceNotes: 0,
-    lowToCalm: countLowToCalm(j.notes, j.moodLogs),
-  };
+  return buildSnapshot({
+    notes: j.notes,
+    moodLogs: j.moodLogs,
+    litDays: j.litDays,
+    restDays: j.restDays,
+    sessions: m.sessions,
+    finished: st.finished,
+    saved: st.saved,
+  });
 }
 
 /**
@@ -53,20 +50,10 @@ export function useProgressSnapshot(): ProgressSnapshot {
   const sessions = useMeTimeStore((s) => s.sessions);
   const finished = useStoriesStore((s) => s.finished);
   const saved = useStoriesStore((s) => s.saved);
-  return useMemo(() => {
-    const streak = computeStreak(j.litDays, j.restDays);
-    return {
-      notesWritten: j.notes.length,
-      kindNotes: j.notes.filter((n) => !n.flagged && isKindNote(`${n.title} ${n.body}`)).length,
-      storiesSaved: saved.length,
-      storiesFinished: Object.keys(finished).length,
-      meTimeSessions: sessions.filter((s) => s.seconds >= 60).length,
-      bestMeTimeSeconds: bestSeconds(sessions),
-      streak: Math.max(streak.current, streak.best),
-      voiceNotes: 0,
-      lowToCalm: countLowToCalm(j.notes, j.moodLogs),
-    };
-  }, [j, sessions, finished, saved]);
+  return useMemo(
+    () => buildSnapshot({ ...j, sessions, finished, saved }),
+    [j, sessions, finished, saved],
+  );
 }
 
 export function useOwnedPaws(): PawId[] {

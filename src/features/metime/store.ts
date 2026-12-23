@@ -71,14 +71,14 @@ export const useMeTimeStore = create<MeTimeState>()(
     }),
     {
       name: 'libo.metime',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => zustandStorage),
       // v2: the default sound became Calm garden; move everyone off the old noise default
       migrate: (state, version) => {
         const s = state as Partial<MeTimeState>;
-        if (version < 2 && (s.sound === 'brownNoise' || s.sound === 'rainOnWindow')) {
-          s.sound = 'calmGarden';
-        }
+        // v3: noisy sounds (rain, ocean hush, brown noise, kettle) were retired
+        const gone = ['brownNoise', 'rainOnWindow', 'oceanHush', 'kettleAndRain', 'singingBowl'];
+        if (version < 3 && gone.includes(String(s.sound))) s.sound = 'calmGarden';
         return s as MeTimeState;
       },
     },

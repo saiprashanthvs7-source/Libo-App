@@ -9,7 +9,6 @@ export const images = {
     splashPawHeart: require('@assets/images/onboarding/splash-paw-heart.png'),
     helloCatSitting: require('@assets/images/onboarding/hello-cat-sitting.png'),
     explainerWallNotes: require('@assets/images/onboarding/explainer-wall-notes.png'),
-    explainerMeTimeCat: require('@assets/images/onboarding/explainer-metime-cat.png'),
     explainerTornPapers: require('@assets/images/onboarding/explainer-torn-papers.png'),
   },
   cats: {
@@ -19,6 +18,21 @@ export const images = {
     sidePeek: require('@assets/images/cats/cat-side-peek.png'),
     reading: require('@assets/images/cats/cat-reading.png'),
     happy: require('@assets/images/cats/cat-happy.png'),
+  },
+  /** Story covers (Magnific, monochrome clay renders on near-black). */
+  storyCovers: {
+    platoCave: require('@assets/images/stories/plato-cave.jpg'),
+    nietzscheWhy: require('@assets/images/stories/nietzsche-why.jpg'),
+    senecaTime: require('@assets/images/stories/seneca-time.jpg'),
+    jungShadow: require('@assets/images/stories/jung-shadow.jpg'),
+    epictetusControl: require('@assets/images/stories/epictetus-control.jpg'),
+    aristotleHabit: require('@assets/images/stories/aristotle-habit.jpg'),
+    marshmallowTest: require('@assets/images/stories/marshmallow-test.jpg'),
+    peakEnd: require('@assets/images/stories/peak-end.jpg'),
+    taxiBrain: require('@assets/images/stories/taxi-brain.jpg'),
+    wanderingMind: require('@assets/images/stories/wandering-mind.jpg'),
+    walkIdeas: require('@assets/images/stories/walk-ideas.jpg'),
+    hopeCircuit: require('@assets/images/stories/hope-circuit.jpg'),
   },
   home: {
     catPeek: require('@assets/images/home/cat-home-peek.png'),
@@ -65,22 +79,27 @@ export const sounds = {
 
 /** Seamless 14 s loops for Me time. */
 export const ambience = {
+  // music
   calmGarden: require('@assets/sounds/ambience/calm-garden.m4a'),
-  rainOnWindow: require('@assets/sounds/ambience/rain-on-window.m4a'),
-  oceanHush: require('@assets/sounds/ambience/ocean-hush.m4a'),
-  brownNoise: require('@assets/sounds/ambience/brown-noise.m4a'),
   softPiano: require('@assets/sounds/ambience/soft-piano.m4a'),
-  singingBowl: require('@assets/sounds/ambience/singing-bowl.m4a'),
+  warmPads: require('@assets/sounds/ambience/warm-pads.m4a'),
+  guitarLullaby: require('@assets/sounds/ambience/guitar-lullaby.m4a'),
+  nightLofi: require('@assets/sounds/ambience/night-lofi.m4a'),
+  singingBowls: require('@assets/sounds/ambience/singing-bowls.m4a'),
+  // nature
+  gentleStream: require('@assets/sounds/ambience/gentle-stream.m4a'),
   forestMorning: require('@assets/sounds/ambience/forest-morning.m4a'),
-  kettleAndRain: require('@assets/sounds/ambience/kettle-and-rain.m4a'),
+  nightCrickets: require('@assets/sounds/ambience/night-crickets.m4a'),
+  // cosy
   catPurr: require('@assets/sounds/ambience/cat-purr.m4a'),
 } as const;
 
 export type LottieName = keyof typeof lottie;
 export type SoundName = keyof typeof sounds;
 export type AmbienceName = keyof typeof ambience;
+export type StoryCoverName = keyof typeof images.storyCovers;
 /**
- * The 12 paw rewards. The art lives as SVG in assets/images/paws/svg and is compiled to
+ * The 30 paw rewards. The art lives as SVG in assets/images/paws/svg and is compiled to
  * animatable path data by scripts/paw_svg.py (src/features/rewards/model/pawVectors.ts).
  */
 export const PAW_IMAGE_NAMES = [
@@ -96,5 +115,23 @@ export const PAW_IMAGE_NAMES = [
   'napTime',
   'patPat',
   'tinyCrown',
+  'boop',
+  'peekaboo',
+  'biscuits',
+  'nightOwl',
+  'earlyBird',
+  'storySnack',
+  'doubleTap',
+  'purrsistent',
+  'zoomies',
+  'slowBlink',
+  'feelingsDetective',
+  'comebackCat',
+  'perfectTen',
+  'libraryCat',
+  'fortnightFloof',
+  'zenWhiskers',
+  'moonPaw',
+  'grandMeowster',
 ] as const;
 export type PawImageName = (typeof PAW_IMAGE_NAMES)[number];

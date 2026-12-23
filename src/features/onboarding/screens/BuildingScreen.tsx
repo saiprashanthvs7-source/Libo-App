@@ -12,12 +12,13 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 import { useShallow } from 'zustand/react/shallow';
 
-import { AppText, Icon, Screen } from '@/components/ui';
+import { AppText, Button, Chip, Icon, Screen } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { useSoundEffect } from '@/lib/sound';
 import { colors, PAGE_PADDING, radius } from '@/theme';
 
-import { buildingSteps } from '../model/summary';
+import { DAILY_MINUTES, TOPICS } from '../model/options';
+import { buildingSteps, topicPhrase } from '../model/summary';
 import { selectAnswers, useOnboardingStore } from '../store';
 
 const RING = 187;
@@ -33,51 +34,78 @@ const EXTRA_MS = 3000;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+/** Rows ticked before Libo checks in with her, then the last two after she answers. */
+const ASK_AFTER = 3;
+
+type Phase = 'first' | 'ask' | 'adjust' | 'second';
+
 /**
- * "Building your wall" loader. The ring fills over ~8 s with a soft haptic beat;
- * each checklist row completes with a tick sound and a firmer haptic.
+ * "Building your wall" loader. The ring fills with a soft haptic beat and each
+ * checklist row completes with a tick and a firmer haptic. Before the last two rows,
+ * Libo pauses and asks "Is this right for you?" (a yes, or a quick tweak of topics and
+ * minutes), so the wall feels made for her rather than generated.
  */
 export function BuildingScreen() {
   const answers = useOnboardingStore(useShallow(selectAnswers));
   const steps = useMemo(() => buildingSteps(answers), [answers]);
+  const count = steps.length;
   const [done, setDone] = useState(0);
   const [percent, setPercent] = useState(0);
+  const [phase, setPhase] = useState<Phase>('first');
   const progress = useSharedValue(0);
   const tick = useSoundEffect('tick', 0.6);
-  const stepMs = STEP_MS + Math.round(EXTRA_MS / Math.max(1, steps.length));
-  const total = steps.length * stepMs + 400;
+  const pop = useSoundEffect('heartPop', 0.4);
+  const stepMs = STEP_MS + Math.round(EXTRA_MS / Math.max(1, count));
+  const split = ASK_AFTER / count;
 
+  // Runs once per phase; editing answers in the popup never restarts the loader.
   useEffect(() => {
-    progress.value = withTiming(1, { duration: total, easing: Easing.inOut(Easing.quad) });
+    if (phase === 'ask' || phase === 'adjust') return;
+    const first = phase === 'first';
+    const from = first ? 0 : split;
+    const to = first ? split : 1;
+    const rows = first ? ASK_AFTER : count - ASK_AFTER;
+    const span = rows * stepMs + (first ? 0 : 400);
+    progress.value = withTiming(to, { duration: span, easing: Easing.inOut(Easing.quad) });
     const started = Date.now();
     const pct = setInterval(() => {
-      const p = Math.min(100, Math.round(((Date.now() - started) / total) * 100));
-      setPercent(p);
+      const t = Math.min(1, (Date.now() - started) / span);
+      setPercent(Math.round((from + (to - from) * t) * 100));
     }, 80);
-    // soft "filling" beat between rows
     const beat = setInterval(() => haptics.soft(), 300);
-    const timers = steps.map((_, i) =>
+    const timers = Array.from({ length: rows }, (_, i) =>
       setTimeout(
         () => {
-          setDone(i + 1);
+          setDone((d) => d + 1);
           tick();
           haptics.pop();
         },
         (i + 1) * stepMs,
       ),
     );
-    const finish = setTimeout(() => {
-      clearInterval(beat);
-      haptics.success();
-      router.replace('/libo-profile');
-    }, total + 500);
+    const end = setTimeout(
+      () => {
+        clearInterval(beat);
+        if (first) {
+          pop();
+          haptics.select();
+          setPhase('ask');
+        } else {
+          haptics.success();
+          router.replace('/libo-profile');
+        }
+      },
+      first ? span + 350 : span + 500,
+    );
     return () => {
       clearInterval(pct);
       clearInterval(beat);
       timers.forEach(clearTimeout);
-      clearTimeout(finish);
+      clearTimeout(end);
     };
-  }, [progress, steps, tick, total, stepMs]);
+    // phase drives this effect; the rest is fixed for the screen's life
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   const ringProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 
@@ -144,7 +172,91 @@ export function BuildingScreen() {
           );
         })}
       </Animated.View>
+      {(phase === 'ask' || phase === 'adjust') && (
+        <CheckIn
+          adjusting={phase === 'adjust'}
+          onYes={() => {
+            haptics.success();
+            setPhase('second');
+          }}
+          onAdjust={() => setPhase('adjust')}
+        />
+      )}
     </Screen>
+  );
+}
+
+/** Libo's little "is this right?" card, with an inline tweak of topics and minutes. */
+function CheckIn({
+  adjusting,
+  onYes,
+  onAdjust,
+}: {
+  adjusting: boolean;
+  onYes: () => void;
+  onAdjust: () => void;
+}) {
+  const answers = useOnboardingStore(useShallow(selectAnswers));
+  const toggleTopic = useOnboardingStore((s) => s.toggleTopic);
+  const setMinutes = useOnboardingStore((s) => s.setDailyMinutes);
+  const minutes = answers.dailyMinutes ?? 5;
+  return (
+    <Animated.View entering={FadeIn.duration(250)} style={styles.scrim}>
+      <Animated.View entering={FadeInDown.duration(380)} style={styles.sheet}>
+        <AppText variant="eyebrow" color="inkQuiet">
+          QUICK CHECK
+        </AppText>
+        <AppText variant="heading">
+          {adjusting ? 'Tell me what fits better.' : 'Is this right for you?'}
+        </AppText>
+        {adjusting ? (
+          <>
+            <AppText variant="caption" color="inkMuted">
+              What takes up space lately?
+            </AppText>
+            <View style={styles.chips}>
+              {TOPICS.filter((t) => t.id !== 'everything').map((t) => (
+                <Chip
+                  key={t.id}
+                  label={t.label}
+                  selected={answers.topics.includes(t.id)}
+                  onPress={() => toggleTopic(t.id)}
+                />
+              ))}
+            </View>
+            <AppText variant="caption" color="inkMuted">
+              Minutes of Me time a day
+            </AppText>
+            <View style={styles.chips}>
+              {DAILY_MINUTES.map((m) => (
+                <Chip
+                  key={m}
+                  label={`${m} min`}
+                  selected={minutes === m}
+                  onPress={() => setMinutes(m)}
+                />
+              ))}
+            </View>
+            <Button label="Build it like this" onPress={onYes} />
+          </>
+        ) : (
+          <>
+            <AppText variant="bodySmall" color="inkMuted">
+              {`Stories and cards about ${topicPhrase(answers)}, and ${minutes} quiet minutes a day, just for you.`}
+            </AppText>
+            <View style={styles.row2}>
+              <Button
+                label="Not quite"
+                variant="secondary"
+                onPress={onAdjust}
+                style={styles.flex}
+              />
+              <Button label="Yes, perfect" onPress={onYes} style={styles.flex} />
+            </View>
+          </>
+        )}
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -188,4 +300,23 @@ const styles = StyleSheet.create({
   },
   dotDone: { backgroundColor: colors.black, borderColor: colors.black },
   rowText: { flex: 1 },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(17,17,17,0.28)',
+    justifyContent: 'flex-end',
+    padding: 12,
+  },
+  sheet: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    padding: 20,
+    gap: 12,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  row2: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  flex: { flex: 1 },
 });

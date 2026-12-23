@@ -107,10 +107,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: -PAGE_PADDING,
     top: -60,
-    bottom: -40,
+    bottom: -24,
     width: 54,
     borderTopRightRadius: 6,
-    borderBottomRightRadius: 6,
+    // the pillar ends in a soft rounded cap instead of a hard cut
+    borderBottomRightRadius: 27,
     backgroundColor: colors.surface,
   },
   sidePeek: { marginLeft: 6 },

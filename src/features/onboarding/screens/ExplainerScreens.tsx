@@ -19,6 +19,7 @@ import { useAmbientLoop } from '@/lib/sound';
 import { colors } from '@/theme';
 
 import { StoryLayout } from '../components/StoryLayout';
+import { MeTimeCat } from '../components/AnimatedCats';
 import { useOnboardingStep } from '../flow';
 
 export function WallScreen() {
@@ -61,11 +62,7 @@ export function MeTimeScreen() {
       onBack={back}
       art={
         <View style={styles.meTime}>
-          <Image
-            source={images.onboarding.explainerMeTimeCat}
-            style={styles.art}
-            contentFit="contain"
-          />
+          <MeTimeCat width={190} />
           <View style={styles.timerRow}>
             <AppText variant="heading" accessibilityLabel={`Timer ${seconds} seconds`}>
               {`${mm}:${ss}`}

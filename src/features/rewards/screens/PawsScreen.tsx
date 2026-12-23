@@ -8,7 +8,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, PAGE_PADDING, radius } from '@/theme';
 
 import { PawImage } from '../components/PawImage';
-import { nextPaw, PAWS } from '../model/paws';
+import { nextPaw, PAWS, type PawTier } from '../model/paws';
 import { useOwnedPaws, useProgressSnapshot } from '../progress';
 import { useRewardsStore } from '../store';
 
@@ -30,7 +30,7 @@ export function PawsScreen() {
           <AppText variant="bodySmall" color="inkQuiet">
             {owned.length === 0
               ? 'Every small thing you do for yourself earns one.'
-              : `${owned.length} of 12 collected · keep showing up`}
+              : `${owned.length} of ${PAWS.length} collected · keep showing up`}
           </AppText>
         </View>
         <IconButton name="close" label="Close" onPress={() => router.back()} tone="light" />
@@ -80,58 +80,82 @@ export function PawsScreen() {
             </View>
           </Pressable>
         )}
-        <View style={styles.grid}>
-          {PAWS.map((paw, i) => {
-            const got = owned.includes(paw.id);
-            return (
-              <Animated.View
-                key={paw.id}
-                entering={FadeInDown.delay(i * 30).duration(300)}
-                style={styles.cell}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${paw.name}, ${got ? 'collected' : 'locked'}. ${paw.rule}`}
-                  onPress={() => {
-                    haptics.select();
-                    router.push(`/paw/${paw.id}`);
-                  }}
-                  style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-                >
-                  {!got && (
-                    <View style={styles.tileLock}>
-                      <Icon name="lock" size={12} color="inkQuiet" />
-                    </View>
-                  )}
-                  <PawImage paw={paw} width={64} locked={!got} />
-                  <AppText
-                    variant="label"
-                    align="center"
-                    color={got ? 'ink' : 'inkQuiet'}
-                    numberOfLines={1}
-                  >
-                    {got ? paw.name : '???'}
-                  </AppText>
-                  <AppText
-                    variant="caption"
-                    align="center"
-                    color="inkQuiet"
-                    numberOfLines={2}
-                    style={styles.rule}
-                  >
-                    {paw.rule}
-                  </AppText>
-                </Pressable>
-              </Animated.View>
-            );
-          })}
-        </View>
+        {TIERS.map((tier) => {
+          const paws = PAWS.filter((p) => p.tier === tier.id);
+          const have = paws.filter((p) => owned.includes(p.id)).length;
+          return (
+            <View key={tier.id} style={styles.tier}>
+              <View style={styles.tierHead}>
+                <AppText variant="eyebrow" color="inkQuiet">
+                  {tier.label}
+                </AppText>
+                <AppText variant="caption" color="inkQuiet">{`${have}/${paws.length}`}</AppText>
+              </View>
+              <View style={styles.grid}>
+                {paws.map((paw, i) => {
+                  const got = owned.includes(paw.id);
+                  return (
+                    <Animated.View
+                      key={paw.id}
+                      entering={FadeInDown.delay(i * 30).duration(300)}
+                      style={styles.cell}
+                    >
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${paw.name}, ${got ? 'collected' : 'locked'}. ${paw.rule}`}
+                        onPress={() => {
+                          haptics.select();
+                          router.push(`/paw/${paw.id}`);
+                        }}
+                        style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+                      >
+                        {!got && (
+                          <View style={styles.tileLock}>
+                            <Icon name="lock" size={12} color="inkQuiet" />
+                          </View>
+                        )}
+                        <PawImage paw={paw} width={64} locked={!got} />
+                        <AppText
+                          variant="label"
+                          align="center"
+                          color={got ? 'ink' : 'inkQuiet'}
+                          numberOfLines={1}
+                        >
+                          {got ? paw.name : '???'}
+                        </AppText>
+                        <AppText
+                          variant="caption"
+                          align="center"
+                          color="inkQuiet"
+                          numberOfLines={2}
+                          style={styles.rule}
+                        >
+                          {paw.rule}
+                        </AppText>
+                      </Pressable>
+                    </Animated.View>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        })}
       </ScrollView>
     </Screen>
   );
 }
 
+/** The paw wall is grouped by how far along the ladder each paw sits. */
+const TIERS: { id: PawTier; label: string }[] = [
+  { id: 1, label: 'FIRST STEPS' },
+  { id: 2, label: 'YOUR FIRST WEEK' },
+  { id: 3, label: 'A HABIT FORMING' },
+  { id: 4, label: 'THE DEVOTED' },
+];
+
 const styles = StyleSheet.create({
+  tier: { gap: 10, marginTop: 18 },
+  tierHead: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   head: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -10,7 +10,13 @@ NAMES = {
  'paw-01-highfive-black':'highFive','paw-02-peace-tabby':'yo','paw-03-heart-ginger':'love',
  'paw-04-thumbs-grey':'thumbsUp','paw-05-wave-calico':'hello','paw-06-fist-black':'fistBump',
  'paw-07-tea-tabby':'cozyCup','paw-08-book-cow':'bookworm','paw-09-mic-ginger':'micDrop',
- 'paw-10-nap-grey':'napTime','paw-11-patpat-black':'patPat','paw-12-crown-calico':'tinyCrown'}
+ 'paw-10-nap-grey':'napTime','paw-11-patpat-black':'patPat','paw-12-crown-calico':'tinyCrown',
+ 'paw-13-boop':'boop','paw-14-peekaboo':'peekaboo','paw-15-biscuits':'biscuits','paw-16-night-owl':'nightOwl',
+ 'paw-17-early-bird':'earlyBird','paw-18-story-snack':'storySnack','paw-19-double-tap':'doubleTap',
+ 'paw-20-purrsistent':'purrsistent','paw-21-zoomies':'zoomies','paw-22-slow-blink':'slowBlink',
+ 'paw-23-feelings-detective':'feelingsDetective','paw-24-comeback-cat':'comebackCat','paw-25-perfect-ten':'perfectTen',
+ 'paw-26-library-cat':'libraryCat','paw-27-fortnight-floof':'fortnightFloof','paw-28-zen-whiskers':'zenWhiskers',
+ 'paw-29-moon-paw':'moonPaw','paw-30-grand-meowster':'grandMeowster'}
 
 def is_pad(hexc):
     r,g,b = (int(hexc[i:i+2],16) for i in (1,3,5))
