@@ -17,7 +17,7 @@ function snapshotFrom(): ProgressSnapshot {
   return {
     notesWritten: j.notes.length,
     kindNotes: j.notes.filter((n) => !n.flagged && isKindNote(`${n.title} ${n.body}`)).length,
-    lettingGo: j.lettingGo,
+    storiesSaved: st.saved.length,
     storiesFinished: Object.keys(st.finished).length,
     meTimeSessions: m.sessions.filter((s) => s.seconds >= 60).length,
     bestMeTimeSeconds: bestSeconds(m.sessions),
@@ -29,7 +29,7 @@ function snapshotFrom(): ProgressSnapshot {
 
 /**
  * Run after anything that can earn a paw (note saved, story finished, Me time
- * ended, note let go, mood logged). New paws are queued as pending and returned
+ * ended, story saved, mood logged). New paws are queued as pending and returned
  * so the caller can show the unlock screen right away.
  */
 export function checkPaws(): PawId[] {
@@ -47,18 +47,18 @@ export function useProgressSnapshot(): ProgressSnapshot {
       notes: s.notes,
       litDays: s.litDays,
       restDays: s.restDays,
-      lettingGo: s.lettingGo,
       moodLogs: s.moodLogs,
     })),
   );
   const sessions = useMeTimeStore((s) => s.sessions);
   const finished = useStoriesStore((s) => s.finished);
+  const saved = useStoriesStore((s) => s.saved);
   return useMemo(() => {
     const streak = computeStreak(j.litDays, j.restDays);
     return {
       notesWritten: j.notes.length,
       kindNotes: j.notes.filter((n) => !n.flagged && isKindNote(`${n.title} ${n.body}`)).length,
-      lettingGo: j.lettingGo,
+      storiesSaved: saved.length,
       storiesFinished: Object.keys(finished).length,
       meTimeSessions: sessions.filter((s) => s.seconds >= 60).length,
       bestMeTimeSeconds: bestSeconds(sessions),
@@ -66,7 +66,7 @@ export function useProgressSnapshot(): ProgressSnapshot {
       voiceNotes: 0,
       lowToCalm: countLowToCalm(j.notes, j.moodLogs),
     };
-  }, [j, sessions, finished]);
+  }, [j, sessions, finished, saved]);
 }
 
 export function useOwnedPaws(): PawId[] {

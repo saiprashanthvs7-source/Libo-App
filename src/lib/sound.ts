@@ -1,6 +1,6 @@
-import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ambience, sounds, type AmbienceName, type SoundName } from '@/constants/assets';
 
@@ -55,26 +55,32 @@ export function useAmbientLoop(
   { muted, volume = 0.35 }: { muted: boolean; volume?: number },
 ) {
   const player = useAudioPlayer(sounds[name]);
+  const { isLoaded } = useAudioPlayerStatus(player);
+  const [focused, setFocused] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
+
+  // Start only once the file has loaded: on Android an early play() is dropped.
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
       player.loop = true;
       player.volume = volume;
-      try {
+      if (focused) {
         player.seekTo(0);
         player.play();
-      } catch {
-        // autoplay can be blocked on web until the first tap
+      } else {
+        player.pause();
       }
-      return () => {
-        try {
-          player.pause();
-        } catch {
-          // already released
-        }
-      };
-    }, [player, volume]),
-  );
+    } catch {
+      // autoplay can be blocked on web until the first tap
+    }
+  }, [player, isLoaded, focused, volume]);
 
   useEffect(() => {
     player.muted = muted;
@@ -85,33 +91,52 @@ export function useAmbientLoop(
 
 /**
  * Me time ambience. Plays `name` on a loop while `playing` is true and fades
- * smoothly when the sound changes, is muted, or the session ends. Pass
+ * smoothly when the sound changes, is muted, or the screen ends. Pass
  * `name = null` for silence.
+ *
+ * Playback waits for the file to finish loading (on Android `play()` before that is
+ * silently dropped), and it pauses whenever the screen loses focus.
  */
 export function useMeTimeAmbience(
   name: AmbienceName | null,
   { playing, muted, volume = 0.45 }: { playing: boolean; muted: boolean; volume?: number },
 ) {
   const player = useAudioPlayer(name ? ambience[name] : null);
+  const status = useAudioPlayerStatus(player);
+  const loaded = !!name && status.isLoaded;
   const fade = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [focused, setFocused] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
 
   useEffect(() => {
-    player.loop = true;
+    try {
+      player.loop = true;
+      player.volume = 0;
+    } catch {
+      // released
+    }
   }, [player]);
 
   useEffect(() => {
     if (fade.current) clearInterval(fade.current);
-    const target = playing && !muted && name ? volume : 0;
+    if (!loaded) return;
+    const target = playing && focused && !muted ? volume : 0;
     const start = player.volume ?? 0;
     if (target > 0) {
       try {
-        player.play();
+        if (!player.playing) player.play();
       } catch {
         // autoplay can be blocked on web until the first tap
       }
     }
     let step = 0;
-    const steps = 12;
+    const steps = 14;
     fade.current = setInterval(() => {
       step += 1;
       try {
@@ -127,7 +152,7 @@ export function useMeTimeAmbience(
     return () => {
       if (fade.current) clearInterval(fade.current);
     };
-  }, [player, playing, muted, name, volume]);
+  }, [player, loaded, playing, focused, muted, volume]);
 
   useEffect(
     () => () => {

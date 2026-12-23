@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -16,8 +15,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { AppText, CatLottie, Icon, IconButton } from '@/components/ui';
-import { images } from '@/constants/assets';
+import { AppText, Icon, IconButton } from '@/components/ui';
 import { useJournalStore } from '@/features/journal/store';
 import { useMeTimeStore } from '@/features/metime/store';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -30,15 +28,18 @@ import { dayPart, localDay } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { colors, PAGE_PADDING } from '@/theme';
 
+import { HomeCat } from '../components/HomeCat';
 import { PrimeCard } from '../components/PrimeCard';
 import { RewardChip } from '../components/RewardChip';
+import { RoomBackdrop } from '../components/RoomBackdrop';
 import { TAB_BAR_HEIGHT } from '../components/TabBar';
 import { WallNotes } from '../components/WallNotes';
 import { useKnockTime } from '../hooks/useKnockTime';
 import { primeHeadline, selectPrime } from '../model/prime';
 
-const CAT_W = 290;
-const CAT_H = (CAT_W * 420) / 800;
+/** Libo's width on Home; the PNG is 899 × 585. The ledge under the paws adds 34 pt. */
+const catWidth = (screen: number) => Math.min(300, screen * 0.76);
+const LEDGE_BELOW = 34;
 /** Height of the soft white fade under the fixed header. */
 const FADE = 28;
 const HEADER_BG = colors.white;
@@ -50,6 +51,7 @@ const HEADER_BG = colors.white;
  */
 export function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const name = useOnboardingStore((s) => s.name);
   const { notes, draft, replies } = useJournalStore(
     useShallow((s) => ({ notes: s.notes, draft: s.draft, replies: s.replies })),
@@ -86,15 +88,17 @@ export function HomeScreen() {
 
   const head = primeHeadline(prime, { name, streak: streak.current, dayPart: dayPart() });
   const isNew = prime.kind === 'first-note' && notes.length === 0;
-  const headerH = insets.top + CAT_H;
+  const catW = catWidth(width);
+  const headerH = insets.top + (catW * 585) / 899 + LEDGE_BELOW - 18;
 
   return (
     <View style={styles.fill}>
-      <Image
-        source={images.home.wallBackground}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-      />
+      <View
+        style={[styles.room, { top: headerH + 60, bottom: TAB_BAR_HEIGHT + insets.bottom + 24 }]}
+        pointerEvents="none"
+      >
+        <RoomBackdrop width={width} height={height * 0.55} />
+      </View>
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -148,14 +152,8 @@ export function HomeScreen() {
           <Rect width="100%" height="100%" fill="url(#homeFade)" />
         </Svg>
         <View style={[styles.top, { paddingTop: insets.top }]} pointerEvents="none">
-          <Animated.View entering={FadeIn.duration(600)} style={styles.catWrap}>
-            <CatLottie
-              name="peek"
-              width={CAT_W}
-              delay={900}
-              repeatEvery={[6000, 8000]}
-              accessibilityLabel="Libo peeking over the wall"
-            />
+          <Animated.View entering={FadeIn.duration(600)}>
+            <HomeCat width={catW} screenWidth={width} />
           </Animated.View>
         </View>
         <View style={[styles.bar, { top: insets.top + 8 }]}>
@@ -204,11 +202,11 @@ function BigWrite() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: colors.surfaceMuted },
+  fill: { flex: 1, backgroundColor: colors.white },
   content: { flexGrow: 1 },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  room: { position: 'absolute', left: 0, right: 0 },
   top: { alignItems: 'center' },
-  catWrap: { alignItems: 'center' },
   bar: {
     position: 'absolute',
     left: PAGE_PADDING - 4,

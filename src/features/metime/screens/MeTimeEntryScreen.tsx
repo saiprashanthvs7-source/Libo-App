@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AppText, Button, Chip, IconButton, Screen, Sheet } from '@/components/ui';
+import { useMeTimeAmbience } from '@/lib/sound';
 import { PAGE_PADDING } from '@/theme';
 
 import { useMeTimeAccess } from '../access';
@@ -29,8 +30,10 @@ const INTRO = [
 ];
 
 /**
- * The Me time door. First time: three lines that move on by themselves (tap to
- * skip), then "Ready when you are". After that it opens straight to Ready.
+ * The Me time door. First time: three lines that move on by themselves, with a
+ * "Tap to continue" button to go faster, then "Ready when you are". After that it
+ * opens straight to Ready. The chosen sound starts softly here, so the room already
+ * feels calm before the session begins.
  */
 export function MeTimeEntryScreen() {
   const introSeen = useMeTimeStore((s) => s.introSeen);
@@ -40,13 +43,19 @@ export function MeTimeEntryScreen() {
   const [step, setStep] = useState(introSeen ? INTRO.length : 0);
   const [lengthSheet, setLengthSheet] = useState(false);
   const effectiveLength: MeTimeLength = access.lengthOpen(length) ? length : 5;
+  const sound = useMeTimeStore((s) => s.sound);
+  useMeTimeAmbience(sound === 'silence' ? null : sound, {
+    playing: true,
+    muted: false,
+    volume: 0.25,
+  });
 
   useEffect(() => {
     if (step >= INTRO.length) {
       if (!introSeen) setIntroSeen();
       return;
     }
-    const t = setTimeout(() => setStep((s) => s + 1), 3200);
+    const t = setTimeout(() => setStep((s) => s + 1), 4500);
     return () => clearTimeout(t);
   }, [step, introSeen, setIntroSeen]);
 
@@ -92,9 +101,13 @@ export function MeTimeEntryScreen() {
               {intro.body}
             </AppText>
           </Animated.View>
-          <AppText variant="caption" color="inkQuiet" align="center" style={styles.skip}>
-            tap anywhere to skip
-          </AppText>
+          <Animated.View entering={FadeIn.duration(500).delay(900)} style={styles.footer}>
+            <Button
+              label={step === INTRO.length - 1 ? 'Continue' : 'Tap to continue'}
+              variant="light"
+              onPress={() => setStep((s) => s + 1)}
+            />
+          </Animated.View>
         </Pressable>
       ) : (
         <>
@@ -168,7 +181,6 @@ const styles = StyleSheet.create({
   dash: { width: 22, height: 3, borderRadius: 2, backgroundColor: '#3A3A3C' },
   dashOn: { backgroundColor: '#FFFFFF' },
   center: { flex: 1, justifyContent: 'center', paddingHorizontal: PAGE_PADDING + 8, gap: 14 },
-  skip: { paddingBottom: 24 },
   footer: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12, gap: 4 },
   sheetSub: { marginTop: 4, marginBottom: 16 },
   lengths: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },

@@ -5,7 +5,7 @@ import { isKindNote, newlyEarned, nextPaw, type ProgressSnapshot } from '../mode
 const zero: ProgressSnapshot = {
   notesWritten: 0,
   kindNotes: 0,
-  lettingGo: 0,
+  storiesSaved: 0,
   storiesFinished: 0,
   meTimeSessions: 0,
   bestMeTimeSeconds: 0,

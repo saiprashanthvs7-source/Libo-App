@@ -121,3 +121,10 @@ New native modules in this phase: `expo-notifications` (daily knock) and `expo-k
 - **Mood picker**: filled emoji in the primary ink, centred in equal tiles.
 - **Stories** play like Instagram stories (4 s per page, hold to pause, filling segments). Finishing is a peak-end moment: confetti, chime, celebration haptic. One next-step card shimmers.
 - **Me time**: no dots; lines type themselves out, rest 5.5 s, then the next one. New default sound, Calm garden (`scripts/synth-calm-garden.py`). The summary plays in beats: ticket slides in and counts up, grid fades in at low light, her squares light up with a pop, haptic and glow, then the buttons.
+
+### Round 2
+
+- Home: Libo is back to the original peeking cat (PNG) and blinks every 6–8 s (eyelids drawn on top). Libo holds a soft ledge that spans the screen; a very faint room (window, moon, plant, lamp) sits behind the wall.
+- Me time: the first-time intro has a "Tap to continue" button; the chosen sound starts softly on the intro and carries into the session. Sound now starts only once the file has loaded (Android dropped early `play()` calls).
+- Stories: holding to pause shows nothing over the text.
+- Paws: Fist bump is now earned by saving a story you liked and gives the Forest morning sound (no more tear/let-go paw).

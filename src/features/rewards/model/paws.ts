@@ -18,7 +18,7 @@ export type PawId =
 export type ProgressSnapshot = {
   notesWritten: number;
   kindNotes: number;
-  lettingGo: number;
+  storiesSaved: number;
   storiesFinished: number;
   meTimeSessions: number;
   bestMeTimeSeconds: number;
@@ -27,7 +27,7 @@ export type ProgressSnapshot = {
   lowToCalm: number;
 };
 
-export type PawAction = 'write' | 'story' | 'metime' | 'letgo' | 'mood' | 'voice';
+export type PawAction = 'write' | 'story' | 'metime' | 'mood' | 'voice';
 
 export type PawDef = {
   id: PawId;
@@ -131,14 +131,15 @@ export const PAWS: PawDef[] = [
     id: 'fist-bump',
     name: 'Fist bump',
     image: 'fistBump',
-    identity: 'You know when to let go.',
-    rule: 'Let a note go',
-    gift: 'Paper rip sound',
-    giftIcon: 'scissors',
-    action: 'letgo',
-    actionLabel: 'Let something go',
-    progress: (p) => [Math.min(p.lettingGo, 1), 1],
-    lockedLine: () => 'Ready to let one note go?',
+    identity: 'You know what helps you.',
+    rule: 'Save a story you liked',
+    gift: 'Forest morning sound',
+    giftIcon: 'music',
+    unlocksSound: 'forestMorning',
+    action: 'story',
+    actionLabel: 'Find a story to keep',
+    progress: (p) => [Math.min(p.storiesSaved, 1), 1],
+    lockedLine: () => 'Tap Save on a story that spoke to you.',
   },
   {
     id: 'cozy-cup',

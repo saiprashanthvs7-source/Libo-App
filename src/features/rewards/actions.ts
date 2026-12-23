@@ -8,7 +8,6 @@ export function goToPawAction(action: PawAction) {
     write: '/compose/mood' as Href,
     story: '/stories' as Href,
     metime: '/me-time' as Href,
-    letgo: '/journal' as Href,
     mood: '/mood-check' as Href,
     voice: null,
   };

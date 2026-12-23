@@ -29,7 +29,7 @@ const TICK_MS = 50;
  * shift), then a sourced quote or a takeaway.
  *
  * Plays like Instagram stories: each page moves on after four seconds while its
- * segment fills at the top. Press and hold anywhere to pause; tap right for next,
+ * segment fills at the top. Press and hold anywhere to pause (nothing covers the text); tap right for next,
  * left for back. The last page waits for a tap. Finishing is the peak-end moment:
  * confetti, a chime and the celebration haptic (or the paw screen, if one was earned).
  */
@@ -44,7 +44,6 @@ export function StoryReaderScreen() {
   const drift = useSharedValue(0);
   const segFill = useSharedValue(0);
   const elapsed = useRef(0);
-  const [held, setHeld] = useState(false);
   const playChime = useSoundEffect('successChime', 0.6);
   const { width: screenW, height: screenH } = useWindowDimensions();
 
@@ -54,8 +53,8 @@ export function StoryReaderScreen() {
   }, [page, drift]);
   const heldRef = useRef(false);
   const hold = (on: boolean) => {
+    // nothing appears on screen while held: an icon would sit on top of the words
     heldRef.current = on;
-    setHeld(on);
   };
 
   // Autoplay: fill the current segment, then move on. Holding pauses the clock.
@@ -263,11 +262,6 @@ export function StoryReaderScreen() {
           )}
         </Animated.View>
 
-        {held && (
-          <Animated.View entering={FadeIn.duration(200)} style={styles.paused} pointerEvents="none">
-            <Icon name="pause" size={22} color="white" />
-          </Animated.View>
-        )}
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <View style={styles.tapRow}>
             <Pressable
@@ -304,6 +298,8 @@ export function StoryReaderScreen() {
               onPress={() => {
                 haptics.select();
                 toggleSaved(story.id);
+                // saving a story can earn Fist bump; it waits on Home so reading isn't cut off
+                checkPaws();
               }}
               style={styles.endBtn}
             >
@@ -331,7 +327,7 @@ export function StoryReaderScreen() {
           </View>
         ) : null}
         <AppText variant="caption" color="inkQuiet" align="center">
-          {isEnd ? 'Tap to finish' : held ? 'Paused · let go to continue' : 'Hold to pause'}
+          {isEnd ? 'Tap to finish' : 'Hold to pause'}
         </AppText>
       </View>
     </Screen>
@@ -388,17 +384,6 @@ const styles = StyleSheet.create({
   },
   segFill: { height: 3, borderRadius: 2, backgroundColor: colors.white },
   segFull: { width: '100%' },
-  paused: {
-    position: 'absolute',
-    alignSelf: 'center',
-    top: '45%',
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

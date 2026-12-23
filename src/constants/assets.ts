@@ -22,7 +22,6 @@ export const images = {
   },
   home: {
     catPeek: require('@assets/images/home/cat-home-peek.png'),
-    wallBackground: require('@assets/images/home/home-wall-bg.png'),
   },
 } as const;
 
