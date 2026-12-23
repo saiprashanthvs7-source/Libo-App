@@ -15,7 +15,7 @@ import Animated, {
 
 import { AppText, Button, CountUp, Screen } from '@/components/ui';
 import { pawHref } from '@/features/rewards/actions';
-import { useSoundEffect } from '@/lib/sound';
+import { useGlowNotes, useSoundEffect } from '@/lib/sound';
 import { checkPaws } from '@/features/rewards/progress';
 import { clock, mmss, shortDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
@@ -33,9 +33,12 @@ const T = {
   countMs: 1500,
   grid: 2600,
   row: 55,
-  light: 3400,
-  lightStep: 140,
+  light: 3500,
 };
+/** Each minute lights on its own beat, slow enough to feel. Long sessions speed up a little. */
+const lightStepFor = (n: number) => (n <= 6 ? 650 : n <= 15 ? 480 : 300);
+/** Past this many squares the rest light together, so the ending never drags. */
+const MAX_STEPPED = 20;
 
 /**
  * A square that was hers. It starts as dim as the rest, then lights up with a soft
@@ -78,7 +81,8 @@ const LitCell = memo(function LitCell({ active, delay }: { active: boolean; dela
  * One calm ending (merges the ticket and the "quiet minutes vs a loud day"
  * card): this session as a ticket, today's total as lit squares. It plays in beats:
  * the ticket slides in and its time counts up, the grid fades in row by row at low
- * light, then her squares light up one by one with a pop, a haptic and a glow, and
+ * light, then her squares light up one by one (one per minute, each with its own rising
+ * bell note and a soft haptic) and keep glowing, and
  * only then do the buttons appear. A paw, if earned, shows after Done. The reminder ask shows once, after the first session.
  */
 export function MeTimeSummaryScreen() {
@@ -88,7 +92,7 @@ export function MeTimeSummaryScreen() {
   const reminderAsked = useMeTimeStore((s) => s.reminderAsked);
   const fresh = useRef<string[]>([]);
   const tick = useSoundEffect('tick', 0.3);
-  const pop = useSoundEffect('heartPop', 0.45);
+  const glow = useGlowNotes(0.55);
   const chime = useSoundEffect('successChime', 0.45);
   const [lightUp, setLightUp] = useState(false);
   const [ready, setReady] = useState(false);
@@ -102,21 +106,22 @@ export function MeTimeSummaryScreen() {
   const count = sessionsToday(sessions);
   const lit = Math.min(COLS * ROWS, today);
   const cells = useMemo(() => Array.from({ length: COLS * ROWS }, (_, i) => i < lit), [lit]);
-  const shownLit = Math.min(lit, 12);
-  const lightsDone = T.light + shownLit * T.lightStep;
+  const stepped = Math.min(lit, MAX_STEPPED);
+  const lightStep = lightStepFor(stepped);
+  const lightsDone = T.light + stepped * lightStep;
 
   // Light today's squares one by one with a pop and a haptic, then the closing chime.
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
     timers.push(setTimeout(() => setLightUp(true), T.light));
-    for (let i = 0; i < shownLit; i++) {
+    for (let i = 0; i < stepped; i++) {
       timers.push(
         setTimeout(
           () => {
-            pop();
-            haptics.select();
+            glow(i);
+            haptics.soft();
           },
-          T.light + i * T.lightStep,
+          T.light + i * lightStep,
         ),
       );
     }
@@ -128,7 +133,7 @@ export function MeTimeSummaryScreen() {
       }, lightsDone + 250),
     );
     return () => timers.forEach(clearTimeout);
-  }, [shownLit, lightsDone, pop, chime]);
+  }, [stepped, lightStep, lightsDone, glow, chime]);
 
   if (!session) return null;
   const d = new Date(session.startedAt);
@@ -204,7 +209,7 @@ export function MeTimeSummaryScreen() {
                 {cells.slice(r * COLS, r * COLS + COLS).map((on, c) => {
                   const i = r * COLS + c;
                   return on ? (
-                    <LitCell key={i} active={lightUp} delay={Math.min(i, 11) * T.lightStep} />
+                    <LitCell key={i} active={lightUp} delay={Math.min(i, stepped - 1) * lightStep} />
                   ) : (
                     <View key={i} style={styles.cell} />
                   );

@@ -128,3 +128,5 @@ New native modules in this phase: `expo-notifications` (daily knock) and `expo-k
 - Me time: the first-time intro has a "Tap to continue" button; the chosen sound starts softly on the intro and carries into the session. Sound now starts only once the file has loaded (Android dropped early `play()` calls).
 - Stories: holding to pause shows nothing over the text.
 - Paws: Fist bump is now earned by saving a story you liked and gives the Forest morning sound (no more tear/let-go paw).
+- Me time ending: one square lights per minute on its own beat (650 ms each for short sessions, quicker for long ones), each with a rising bell note and a soft haptic, then the closing chime.
+- Sounds: the most-heard effects were re-made to feel softer and more premium (`scripts/synth-premium-sfx.py`): type-tick (every typed line), success-chime, tick, heart-pop, paw-unlock, soft-bell, plus the new glow bells.

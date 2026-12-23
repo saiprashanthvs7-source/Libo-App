@@ -46,6 +46,28 @@ export function useSoundEffect(name: SoundName, volume = 0.7) {
 }
 
 /**
+ * The eight rising glow bells. `play(i)` plays the i-th note (0-based), holding on the
+ * top note after the eighth, so a row of lit squares sounds like a little melody.
+ */
+export function useGlowNotes(volume = 0.55) {
+  const notes = [
+    useSoundEffect('glow1', volume),
+    useSoundEffect('glow2', volume),
+    useSoundEffect('glow3', volume),
+    useSoundEffect('glow4', volume),
+    useSoundEffect('glow5', volume),
+    useSoundEffect('glow6', volume),
+    useSoundEffect('glow7', volume),
+    useSoundEffect('glow8', volume),
+  ];
+  const ref = useRef(notes);
+  useEffect(() => {
+    ref.current = notes;
+  });
+  return useCallback((i: number) => ref.current[Math.min(i, 7)]?.(), []);
+}
+
+/**
  * Looping ambience for one screen (the Me time explainer). Plays only while the
  * screen is focused: pushing the next screen stops it, coming back starts it again
  * from the top. It never leaks into the rest of onboarding.

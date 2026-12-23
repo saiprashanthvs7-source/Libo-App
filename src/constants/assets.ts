@@ -51,6 +51,15 @@ export const sounds = {
   paperRip: require('@assets/sounds/sfx/paper-rip.wav'),
   softBell: require('@assets/sounds/sfx/soft-bell.wav'),
   typeTick: require('@assets/sounds/sfx/type-tick.wav'),
+  /** One soft bell per lit minute on the Me time ending, rising through a pentatonic scale. */
+  glow1: require('@assets/sounds/sfx/glow-1.wav'),
+  glow2: require('@assets/sounds/sfx/glow-2.wav'),
+  glow3: require('@assets/sounds/sfx/glow-3.wav'),
+  glow4: require('@assets/sounds/sfx/glow-4.wav'),
+  glow5: require('@assets/sounds/sfx/glow-5.wav'),
+  glow6: require('@assets/sounds/sfx/glow-6.wav'),
+  glow7: require('@assets/sounds/sfx/glow-7.wav'),
+  glow8: require('@assets/sounds/sfx/glow-8.wav'),
   meTimeAmbient: require('@assets/sounds/ambience/onboarding-ambient.wav'),
 } as const;
 
