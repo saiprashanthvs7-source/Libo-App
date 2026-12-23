@@ -161,7 +161,7 @@ export function StoryReaderScreen() {
             />
           ) : null}
         </View>
-        <Confetti width={screenW} height={screenH} count={60} />
+        <Confetti width={screenW} height={screenH} origin={{ x: 0.5, y: 0.3 }} />
       </Screen>
     );
   }

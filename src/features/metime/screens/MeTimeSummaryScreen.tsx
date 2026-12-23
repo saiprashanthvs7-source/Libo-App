@@ -209,7 +209,11 @@ export function MeTimeSummaryScreen() {
                 {cells.slice(r * COLS, r * COLS + COLS).map((on, c) => {
                   const i = r * COLS + c;
                   return on ? (
-                    <LitCell key={i} active={lightUp} delay={Math.min(i, stepped - 1) * lightStep} />
+                    <LitCell
+                      key={i}
+                      active={lightUp}
+                      delay={Math.min(i, stepped - 1) * lightStep}
+                    />
                   ) : (
                     <View key={i} style={styles.cell} />
                   );

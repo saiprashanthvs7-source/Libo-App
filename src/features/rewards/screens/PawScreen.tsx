@@ -271,7 +271,9 @@ export function PawScreen() {
         )}
       </Animated.View>
 
-      {burst > 0 && <Confetti key={burst} width={width} height={height} count={64} />}
+      {burst > 0 && (
+        <Confetti key={burst} width={width} height={height} origin={{ x: 0.5, y: 0.55 }} />
+      )}
     </Screen>
   );
 }
