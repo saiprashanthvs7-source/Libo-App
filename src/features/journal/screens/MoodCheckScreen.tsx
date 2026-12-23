@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { pawHref } from '@/features/rewards/actions';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -25,7 +26,7 @@ export function MoodCheckScreen() {
     if (andWrite) {
       j.setDraftMood(mood);
       router.replace('/compose/write');
-    } else if (fresh.length) router.replace(`/paw/${fresh[0]}?celebrate=1`);
+    } else if (fresh.length) router.replace(pawHref(fresh[0], 'mood'));
     else router.back();
   };
 

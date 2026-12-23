@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
-import { AppText, Button, CatLottie, Screen } from '@/components/ui';
+import { AppText, Button, CatLottie, Screen, Typewriter } from '@/components/ui';
 import { celebratePaws } from '@/features/rewards/actions';
 import { useRewardsStore } from '@/features/rewards/store';
 import { StoryCard } from '@/features/stories/components/StoryCard';
 import { STORY_BY_ID } from '@/features/stories/model/catalog';
 import { PAGE_PADDING } from '@/theme';
 
-import { Typewriter } from '../components/Typewriter';
 import { useComposeFlow } from '../flow';
 import { useJournalStore } from '../store';
 
@@ -35,7 +34,7 @@ export function ReplyScreen() {
     }
     if (flow.inApp && pending.length) {
       router.dismissTo('/home');
-      setTimeout(() => celebratePaws(pending), 50);
+      setTimeout(() => celebratePaws(pending, { from: 'write' }), 50);
       return;
     }
     if (flow.inApp) router.dismissTo('/home');

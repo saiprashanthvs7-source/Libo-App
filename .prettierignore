@@ -2,3 +2,4 @@ node_modules
 .expo
 dist
 assets/**/*.json
+src/features/rewards/model/pawVectors.ts

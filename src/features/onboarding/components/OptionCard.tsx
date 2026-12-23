@@ -5,7 +5,7 @@ import { AppText, Icon, type IconName } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { colors, radius } from '@/theme';
 
-/** 345 × 64 answer row: icon well, label, optional hint. Haptic on every tap. */
+/** 345 × 64 answer row: icon well, label, optional hint. Haptic on every tap, no bounce. */
 export const OptionCard = memo(function OptionCard({
   label,
   hint,
@@ -30,7 +30,7 @@ export const OptionCard = memo(function OptionCard({
         haptics.select();
         onPress();
       }}
-      style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}
+      style={[styles.card, selected && styles.selected]}
     >
       {icon && (
         <View style={[styles.well, selected && styles.wellSelected]}>
@@ -66,7 +66,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   selected: { backgroundColor: colors.black, borderColor: colors.black },
-  pressed: { transform: [{ scale: 0.985 }] },
   well: {
     width: 41,
     height: 43,

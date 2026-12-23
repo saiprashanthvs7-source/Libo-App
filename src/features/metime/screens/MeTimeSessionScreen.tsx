@@ -2,7 +2,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText, Button, Icon, IconButton, ProgressBar, Screen, Sheet } from '@/components/ui';
 import { mmss } from '@/lib/date';
@@ -12,12 +12,12 @@ import { colors, PAGE_PADDING } from '@/theme';
 
 import { CountdownRing } from '../components/CountdownRing';
 import { SoundSheet } from '../components/SoundSheet';
-import { SESSION_LINES } from '../model/sounds';
+import { LineCycler } from '../components/LineCycler';
 import { useMeTimeStore } from '../store';
 
 /**
- * The room: no tab bar, no top bar. One short psychology line changes about once
- * a minute; the ring counts down to a visible finish line. Leaving early is
+ * The room: no tab bar, no top bar. Short psychology lines type themselves out,
+ * rest a few seconds, and give way to the next; the ring counts down to a visible finish line. Leaving early is
  * handled kindly (S1–S4 in the Figma): <10 s saves nothing, otherwise one gentle
  * sheet. Closing the app mid-session saves the minutes and lets her resume today.
  */
@@ -46,8 +46,6 @@ export function MeTimeSessionScreen() {
   const rang = useRef(false);
 
   useMeTimeAmbience(sound === 'silence' ? null : sound, { playing: running && !finished, muted });
-  const lineIndex = Math.floor(elapsed / 60) % SESSION_LINES.length;
-  const line = SESSION_LINES[lineIndex] ?? SESSION_LINES[0]!;
 
   // Keep the screen on while the room is open.
   useEffect(() => {
@@ -139,11 +137,6 @@ export function MeTimeSessionScreen() {
           onPress={() => setSoundSheet(true)}
           tone="dark"
         />
-        <View style={styles.lineDots}>
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={[styles.lineDot, i === lineIndex % 4 && styles.lineDotOn]} />
-          ))}
-        </View>
       </View>
 
       <View style={styles.words}>
@@ -157,19 +150,7 @@ export function MeTimeSessionScreen() {
             </AppText>
           </Animated.View>
         ) : (
-          <Animated.View
-            key={lineIndex}
-            entering={FadeIn.duration(900)}
-            exiting={FadeOut.duration(400)}
-            style={styles.wordsInner}
-          >
-            <AppText variant="hero" color="white" align="center">
-              {line.title}
-            </AppText>
-            <AppText variant="body" color="line" align="center">
-              {line.line}
-            </AppText>
-          </Animated.View>
+          <LineCycler running={running} />
         )}
       </View>
 
@@ -271,9 +252,6 @@ export function MeTimeSessionScreen() {
 
 const styles = StyleSheet.create({
   top: { alignItems: 'center', paddingTop: 12, gap: 12 },
-  lineDots: { flexDirection: 'row', gap: 5 },
-  lineDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.blackLine },
-  lineDotOn: { width: 14, backgroundColor: colors.white },
   words: { flex: 1, justifyContent: 'center', paddingHorizontal: PAGE_PADDING + 8 },
   wordsInner: { gap: 12 },
   bottom: {

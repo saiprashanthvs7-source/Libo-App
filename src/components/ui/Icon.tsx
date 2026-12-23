@@ -57,7 +57,9 @@ export type IconName =
   | 'image'
   | 'star'
   | 'mic'
-  | 'leaf';
+  | 'leaf'
+  | 'shuffle'
+  | 'facebook';
 
 type Props = { name: IconName; size?: number; color?: ColorToken; strokeWidth?: number };
 
@@ -289,6 +291,21 @@ export const Icon = memo(function Icon({
           <Path
             d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10M16.5 8.5L20 12l-3.5 3.5"
             {...s}
+          />
+        );
+      case 'shuffle':
+        return (
+          <Path
+            d="M3 7h3.5c3.5 0 5.5 10 9 10H21M18 14l3 3-3 3M3 17h3.5c1.4 0 2.6-1.6 3.6-3.6M13.9 9.6C15 8.3 16 7 17.5 7H21M18 4l3 3-3 3"
+            {...s}
+          />
+        );
+      case 'facebook':
+        return (
+          <Path
+            d="M15 4h-2.2C10.7 4 9.5 5.4 9.5 7.6V10H7v3.2h2.5V21h3.2v-7.8h2.5l.5-3.2h-3V8c0-.7.3-1 1-1H15z"
+            fill={c}
+            stroke="none"
           />
         );
       case 'sparkle':

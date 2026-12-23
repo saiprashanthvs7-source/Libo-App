@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { pawHref } from '@/features/rewards/actions';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -78,7 +79,7 @@ export function NoteDetailScreen() {
     useUndoStore.getState().set(snapshot);
     const fresh = checkPaws();
     router.back();
-    if (fresh.length) setTimeout(() => router.push(`/paw/${fresh[0]}?celebrate=1`), 400);
+    if (fresh.length) setTimeout(() => router.push(pawHref(fresh[0], 'letgo')), 400);
   };
 
   const letGo = () => {
@@ -254,7 +255,7 @@ export function NoteDetailScreen() {
             haptics.success();
             setMoodSheet(false);
             const fresh = checkPaws();
-            if (fresh.length) setTimeout(() => router.push(`/paw/${fresh[0]}?celebrate=1`), 350);
+            if (fresh.length) setTimeout(() => router.push(pawHref(fresh[0], 'letgo')), 350);
           }}
         />
       </Sheet>

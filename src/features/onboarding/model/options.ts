@@ -5,7 +5,7 @@ import type { Coping, DailyMinutes, Loudest, Reason, Topic } from './types';
 export const REASONS: { id: Reason; label: string; icon: IconName }[] = [
   { id: 'night', label: 'My mind won’t switch off at night', icon: 'moon' },
   { id: 'lighter', label: 'I want to feel lighter after hard days', icon: 'feather' },
-  { id: 'bottled', label: 'I keep things bottled up', icon: 'bottle' },
+  { id: 'quiet', label: 'I want a few quiet minutes for myself', icon: 'leaf' },
   { id: 'understand', label: 'I want to understand myself better', icon: 'compass' },
   { id: 'cat', label: 'Honestly? I’m here for the cat', icon: 'paw' },
 ];

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AppText, Button, CatLottie, Icon, Screen, type IconName } from '@/components/ui';
@@ -21,11 +22,21 @@ const PROMISES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'mail', title: 'No posts, no spam', body: 'We never post or email without asking.' },
 ];
 
-/** Last onboarding step: save the wall with Apple or Google, then land on Home. */
+const PROVIDERS: { id: AuthProvider; label: string; icon: IconName }[] = [
+  { id: 'google', label: 'Continue with Google', icon: 'google' },
+  { id: 'facebook', label: 'Continue with Facebook', icon: 'facebook' },
+  { id: 'email', label: 'Continue with email', icon: 'mail' },
+];
+
+/**
+ * Last onboarding step: save the wall with Google, Facebook or email, then land on Home.
+ * Libo hangs from the very top edge of the screen, above the back button.
+ */
 export function SignUpScreen() {
   const name = useOnboardingStore((s) => s.name);
   const complete = useOnboardingStore((s) => s.complete);
   const { signIn, pending, error } = useAuthStore();
+  const insets = useSafeAreaInsets();
 
   const go = async (provider: AuthProvider) => {
     const ok = await signIn(provider);
@@ -37,13 +48,15 @@ export function SignUpScreen() {
   };
 
   return (
-    <Screen>
-      <TopBar onBack={() => router.back()} />
+    <Screen edges={['bottom']}>
       <View style={styles.cat}>
-        <CatLottie name="hanging" width={300} delay={200} />
+        <CatLottie name="hanging" width={300} delay={200} repeatEvery={[5000, 7000]} />
+      </View>
+      <View style={[styles.topBar, { top: insets.top }]}>
+        <TopBar onBack={() => router.back()} />
       </View>
       <Animated.View entering={FadeInDown.duration(500)} style={styles.head}>
-        <AppText variant="title" accessibilityRole="header">
+        <AppText variant="titleBold" accessibilityRole="header">
           {`Save your wall, ${name || 'friend'}.`}
         </AppText>
         <AppText variant="bodySmall" color="inkMuted">
@@ -76,31 +89,22 @@ export function SignUpScreen() {
             {error}
           </AppText>
         ) : null}
-        <Button
-          label="Continue with Apple"
-          disabled={!!pending}
-          icon={
-            pending === 'apple' ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Icon name="apple" size={20} color="white" />
-            )
-          }
-          onPress={() => go('apple')}
-        />
-        <Button
-          label="Continue with Google"
-          variant="secondary"
-          disabled={!!pending}
-          icon={
-            pending === 'google' ? (
-              <ActivityIndicator color={colors.ink} />
-            ) : (
-              <Icon name="google" size={20} />
-            )
-          }
-          onPress={() => go('google')}
-        />
+        {PROVIDERS.map((p, i) => (
+          <Button
+            key={p.id}
+            label={p.label}
+            variant={i === 0 ? 'primary' : 'secondary'}
+            disabled={!!pending}
+            icon={
+              pending === p.id ? (
+                <ActivityIndicator color={i === 0 ? colors.white : colors.ink} />
+              ) : (
+                <Icon name={p.icon} size={20} color={i === 0 ? 'white' : 'ink'} />
+              )
+            }
+            onPress={() => go(p.id)}
+          />
+        ))}
         <AppText variant="caption" color="inkQuiet" align="center">
           By continuing you agree to the Terms and Privacy Policy.
         </AppText>
@@ -110,7 +114,8 @@ export function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  cat: { alignItems: 'center', marginTop: -8 },
+  cat: { alignItems: 'flex-end', marginTop: -6, marginRight: -24 },
+  topBar: { position: 'absolute', left: 0, right: 0 },
   head: { paddingHorizontal: PAGE_PADDING, gap: 8, marginTop: 8 },
   card: {
     marginHorizontal: PAGE_PADDING,

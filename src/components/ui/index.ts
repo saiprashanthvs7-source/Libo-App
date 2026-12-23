@@ -12,3 +12,8 @@ export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
 export { Sheet } from './Sheet';
 export { Toast } from './Toast';
+export { CountUp } from './CountUp';
+export { PopTitle } from './PopTitle';
+export { Shimmer } from './Shimmer';
+export { Typewriter } from './Typewriter';
+export { ShimmerText } from './ShimmerText';

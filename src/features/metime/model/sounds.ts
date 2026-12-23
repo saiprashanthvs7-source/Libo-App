@@ -2,8 +2,12 @@ import type { AmbienceName } from '@/constants/assets';
 
 export type MeTimeSound = { id: AmbienceName | 'silence'; label: string; free: boolean };
 
-/** Free tier: three sounds plus silence. Paws unlock a few more (see rewards). */
+/**
+ * Free tier: four sounds plus silence. Paws unlock a few more (see rewards).
+ * Calm garden (a slow warm pad with sparse soft bells) is the default.
+ */
 export const ME_TIME_SOUNDS: MeTimeSound[] = [
+  { id: 'calmGarden', label: 'Calm garden', free: true },
   { id: 'rainOnWindow', label: 'Rain on window', free: true },
   { id: 'oceanHush', label: 'Ocean hush', free: true },
   { id: 'brownNoise', label: 'Brown noise', free: true },

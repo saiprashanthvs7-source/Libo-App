@@ -6,6 +6,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, radius } from '@/theme';
 
 import { AppText } from './AppText';
+import { Shimmer } from './Shimmer';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'light' | 'ghostLight' | 'cream';
 
@@ -19,6 +20,8 @@ type Props = {
   accessibilityHint?: string;
   /** 44-pt height for buttons inside cards. */
   compact?: boolean;
+  /** A slow band of light across the button, to draw the eye to one key CTA. */
+  shimmer?: boolean;
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -33,6 +36,7 @@ export const Button = memo(function Button({
   style,
   accessibilityHint,
   compact,
+  shimmer = false,
 }: Props) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -81,6 +85,13 @@ export const Button = memo(function Button({
           {label}
         </AppText>
       </View>
+      {shimmer && !disabled && (
+        <Shimmer
+          radius={radius.pill}
+          tone={isPrimary ? 'light' : 'dark'}
+          intensity={isPrimary ? 0.32 : 0.08}
+        />
+      )}
     </AnimatedPressable>
   );
 });
@@ -92,6 +103,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+    overflow: 'hidden',
   },
   primary: { backgroundColor: colors.black },
   secondary: {

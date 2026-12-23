@@ -11,7 +11,7 @@ export const ONBOARDING_STEPS = [
   'hello',
   'wall',
   'meet-me-time',
-  'let-go',
+  'meet-stories',
   'name',
   'reason',
   'heaviness',

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -9,19 +9,29 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { AppText, Button, Icon, IconButton, Screen } from '@/components/ui';
+import { AppText, Button, Confetti, Icon, IconButton, Screen, Shimmer } from '@/components/ui';
+import { pawHref } from '@/features/rewards/actions';
 import { checkPaws } from '@/features/rewards/progress';
 import { haptics } from '@/lib/haptics';
+import { useSoundEffect } from '@/lib/sound';
 import { colors, fonts, PAGE_PADDING, radius } from '@/theme';
 
 import { StoryShape } from '../components/StoryShape';
 import { COLLECTIONS, STORY_BY_ID } from '../model/catalog';
 import { useStoriesStore } from '../store';
 
+/** How long each page stays before moving on by itself, like Instagram stories. */
+const PAGE_MS = 4000;
+const TICK_MS = 50;
+
 /**
  * Dark full-screen reader: a cover, three slides (the idea, the research, the
- * shift), then a sourced quote or a takeaway. Tap right for next, left for back.
- * Finishing marks the story read and may unlock a paw.
+ * shift), then a sourced quote or a takeaway.
+ *
+ * Plays like Instagram stories: each page moves on after four seconds while its
+ * segment fills at the top. Press and hold anywhere to pause; tap right for next,
+ * left for back. The last page waits for a tap. Finishing is the peak-end moment:
+ * confetti, a chime and the celebration haptic (or the paw screen, if one was earned).
  */
 export function StoryReaderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,11 +42,44 @@ export function StoryReaderScreen() {
   const saved = useStoriesStore((s) => s.saved.includes(id));
   const { toggleSaved, markFinished } = useStoriesStore.getState();
   const drift = useSharedValue(0);
+  const segFill = useSharedValue(0);
+  const elapsed = useRef(0);
+  const [held, setHeld] = useState(false);
+  const playChime = useSoundEffect('successChime', 0.6);
+  const { width: screenW, height: screenH } = useWindowDimensions();
 
   const pages = story ? 2 + story.slides.length : 0; // cover + slides + ending
   useEffect(() => {
     drift.value = withTiming(page, { duration: 600 });
   }, [page, drift]);
+  const heldRef = useRef(false);
+  const hold = (on: boolean) => {
+    heldRef.current = on;
+    setHeld(on);
+  };
+
+  // Autoplay: fill the current segment, then move on. Holding pauses the clock.
+  const lastPage = pages - 1;
+  const advance = useCallback(() => setPage((p) => Math.min(lastPage, p + 1)), [lastPage]);
+  useEffect(() => {
+    elapsed.current = 0;
+    segFill.value = 0;
+    if (done || !pages) return;
+    const id = setInterval(() => {
+      if (heldRef.current) return;
+      elapsed.current += TICK_MS;
+      segFill.value = Math.min(1, elapsed.current / PAGE_MS);
+      // the ending waits for a tap: it has Save and Share, and finishing is a moment
+      if (elapsed.current >= PAGE_MS && page < lastPage) {
+        clearInterval(id);
+        haptics.select();
+        advance();
+      }
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, [page, done, pages, lastPage, advance, segFill]);
+  const segStyle = useAnimatedStyle(() => ({ width: `${segFill.value * 100}%` }));
+
   const bg = useAnimatedStyle(() => ({
     transform: [{ translateX: -drift.value * 18 }, { rotate: `${drift.value * 4}deg` }],
   }));
@@ -55,12 +98,13 @@ export function StoryReaderScreen() {
 
   const finish = () => {
     markFinished(story.id);
-    haptics.success();
     const fresh = checkPaws();
     if (fresh.length) {
-      router.replace(`/paw/${fresh[0]}?celebrate=1`);
+      router.replace(pawHref(fresh[0], 'story'));
       return;
     }
+    playChime();
+    haptics.celebrate();
     setDone(true);
   };
 
@@ -98,6 +142,7 @@ export function StoryReaderScreen() {
               title="Sit quietly with Libo · 3 min"
               sub="Me time, with a soft sound to hold on to"
               onPress={() => router.replace('/me-time')}
+              highlight
             />
             <Action
               icon="edit"
@@ -117,6 +162,7 @@ export function StoryReaderScreen() {
             />
           ) : null}
         </View>
+        <Confetti width={screenW} height={screenH} count={60} />
       </Screen>
     );
   }
@@ -134,7 +180,13 @@ export function StoryReaderScreen() {
 
       <View style={styles.progress} accessibilityLabel={`Page ${page + 1} of ${pages}`}>
         {Array.from({ length: pages }, (_, i) => (
-          <View key={i} style={[styles.seg, i <= page && styles.segOn]} />
+          <View key={i} style={styles.seg}>
+            {i < page ? (
+              <View style={[styles.segFill, styles.segFull]} />
+            ) : i === page ? (
+              <Animated.View style={[styles.segFill, segStyle]} />
+            ) : null}
+          </View>
         ))}
       </View>
       <View style={styles.titleRow}>
@@ -211,18 +263,33 @@ export function StoryReaderScreen() {
           )}
         </Animated.View>
 
+        {held && (
+          <Animated.View entering={FadeIn.duration(200)} style={styles.paused} pointerEvents="none">
+            <Icon name="pause" size={22} color="white" />
+          </Animated.View>
+        )}
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <View style={styles.tapRow}>
             <Pressable
               style={styles.tapLeft}
               onPress={() => go(-1)}
+              onLongPress={() => {}}
+              delayLongPress={220}
+              onPressIn={() => hold(true)}
+              onPressOut={() => hold(false)}
               accessibilityLabel="Previous"
+              accessibilityHint="Hold to pause"
               accessibilityRole="button"
             />
             <Pressable
               style={styles.tapRight}
               onPress={() => go(1)}
+              onLongPress={() => {}}
+              delayLongPress={220}
+              onPressIn={() => hold(true)}
+              onPressOut={() => hold(false)}
               accessibilityLabel={isEnd ? 'Finish story' : 'Next'}
+              accessibilityHint="Hold to pause"
               accessibilityRole="button"
             />
           </View>
@@ -264,11 +331,7 @@ export function StoryReaderScreen() {
           </View>
         ) : null}
         <AppText variant="caption" color="inkQuiet" align="center">
-          {page === 0
-            ? 'Tap to begin  →'
-            : isEnd
-              ? 'Tap to finish'
-              : 'Tap right for next · left for back'}
+          {isEnd ? 'Tap to finish' : held ? 'Paused · let go to continue' : 'Hold to pause'}
         </AppText>
       </View>
     </Screen>
@@ -280,14 +343,22 @@ function Action({
   title,
   sub,
   onPress,
+  highlight = false,
 }: {
   icon: 'arrowUpRight' | 'edit';
   title: string;
   sub: string;
   onPress: () => void;
+  /** A faint light sweep and border, so one next step stands out. */
+  highlight?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.action, highlight && styles.actionHighlight]}
+    >
+      {highlight && <Shimmer radius={radius.md} intensity={0.09} duration={1800} rest={2000} />}
       <View style={styles.actionIcon}>
         <Icon name={icon} size={18} color="white" />
       </View>
@@ -308,8 +379,26 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bgShape: { position: 'absolute', top: '22%', left: '5%' },
   progress: { flexDirection: 'row', gap: 6, paddingHorizontal: PAGE_PADDING, paddingTop: 12 },
-  seg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.blackLine },
-  segOn: { backgroundColor: colors.white },
+  seg: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colors.blackLine,
+    overflow: 'hidden',
+  },
+  segFill: { height: 3, borderRadius: 2, backgroundColor: colors.white },
+  segFull: { width: '100%' },
+  paused: {
+    position: 'absolute',
+    alignSelf: 'center',
+    top: '45%',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -358,6 +447,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.blackRaised,
   },
+  actionHighlight: { borderWidth: 1, borderColor: colors.blackLine, overflow: 'hidden' },
   actionIcon: {
     width: 36,
     height: 36,

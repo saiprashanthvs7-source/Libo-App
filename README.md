@@ -89,12 +89,12 @@ Rules the code follows:
 | 15    | `/building`                                             | Progress ring with a soft haptic beat; tick sound and haptic as each personalised checklist row completes.                |
 | 16    | `/profile`                                              | Summary of the answers. Write my first note, or skip.                                                                     |
 | 17–21 | `/mood` → `/write` → `/reading` → `/reply` → `/day-one` | Reading Lottie; Libo's reply plus a matched story; Day 1 with happy Lottie, confetti and a chime.                         |
-| 22    | `/sign-up`                                              | Apple or Google, then Home.                                                                                               |
+| 22    | `/sign-up`                                              | Google, Facebook or email, then Home.                                                                                     |
 | 23    | `/home`                                                 | Five stories picked from the answers (and the first note's mood).                                                         |
 
 ## Swapped in during phase 2
 
-- `features/auth/services/authService.ts`: Supabase Auth with Apple and Google.
+- `features/auth/services/authService.ts`: Supabase Auth with Google, Facebook and email (Android first, no Apple).
 - `features/journal/services/liboReply.ts`: the `libo-reply` Edge Function.
 - `features/stories/model/catalog.ts`: stories served from Supabase.
 - Notes move from MMKV to encrypted SQLite with sync.
@@ -110,3 +110,14 @@ Rules the code follows:
 - **Free vs Libo+**: notes, replies, paws, streak, collections and Me time with 3 sounds stay free. Libo+ adds every “For you” story, all sounds and the 3/10-minute lengths. Purchases are a stub until RevenueCat is added.
 
 New native modules in this phase: `expo-notifications` (daily knock) and `expo-keep-awake` (Me time). Rebuild the development app once (`npx eas-cli@latest build --profile development --platform android`) to get reminders; everything else updates over `npx expo start`.
+
+## Phase 3: fixes from the device review
+
+- **Paws are vectors now.** The 12 SVGs live in `assets/images/paws/svg`. `python3 scripts/paw_svg.py assets/images/paws/svg src/features/rewards/model/pawVectors.ts` turns them into path data tagged body / toe beans / extras, so `PawHero` can animate them: rise with a springy overshoot, a high-five wiggle, breathing sway from the wrist, toe beans catching the light, bobbing zzz/notes/steam and twinkling stars.
+- **Paw screen** follows the new layout: words on top (name pops in letter by letter, identity line types), paw rising behind the gift card. Landing: unlock sound, high-five haptic, confetti, the new progress dot pops. Collect: hop, chime, confetti, then a CTA back to where she started (`from` param: wall, stories, journal, home, paws) or to the next waiting paw.
+- **Onboarding**: splash paw rises from the bottom edge (2 s) then the promise types at the top (3 s); cats blink on a loop; no grey ledge; CTAs fade in instead of bouncing; name screen pre-fills a friendly name with a shuffle button and keeps Next above the keyboard; the tear-it-off explainer is replaced by a Stories explainer; the jar-like "bottled up" answer became "a few quiet minutes"; Seneca's cat hangs from the top edge; Marcus's cat clings to a pole; the profile score counts up and the card reveals in beats; building takes 3 s longer; Me time music stops when she leaves the screen; "Build my journal wall" shimmers.
+- **Reading** waits about 5.5 s with a shimmering status line and a thin progress bar.
+- **Home** header (Libo, profile, paws) is fixed; the wall scrolls under a white fade. Libo blinks every 6–8 s; the paw chip breathes, shimmers and waves.
+- **Mood picker**: filled emoji in the primary ink, centred in equal tiles.
+- **Stories** play like Instagram stories (4 s per page, hold to pause, filling segments). Finishing is a peak-end moment: confetti, chime, celebration haptic. One next-step card shimmers.
+- **Me time**: no dots; lines type themselves out, rest 5.5 s, then the next one. New default sound, Calm garden (`scripts/synth-calm-garden.py`). The summary plays in beats: ticket slides in and counts up, grid fades in at low light, her squares light up with a pop, haptic and glow, then the buttons.

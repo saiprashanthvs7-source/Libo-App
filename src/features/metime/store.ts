@@ -48,7 +48,7 @@ export const useMeTimeStore = create<MeTimeState>()(
     (set) => ({
       introSeen: false,
       length: 5,
-      sound: 'rainOnWindow',
+      sound: 'calmGarden',
       sessions: [],
       paused: null,
       reminderAsked: false,
@@ -69,7 +69,19 @@ export const useMeTimeStore = create<MeTimeState>()(
         set({ paused: p ? { ...p, at: new Date().toISOString(), localDay: localDay() } : null }),
       setReminderAsked: () => set({ reminderAsked: true }),
     }),
-    { name: 'libo.metime', version: 1, storage: createJSONStorage(() => zustandStorage) },
+    {
+      name: 'libo.metime',
+      version: 2,
+      storage: createJSONStorage(() => zustandStorage),
+      // v2: the default sound became Calm garden; move everyone off the old noise default
+      migrate: (state, version) => {
+        const s = state as Partial<MeTimeState>;
+        if (version < 2 && (s.sound === 'brownNoise' || s.sound === 'rainOnWindow')) {
+          s.sound = 'calmGarden';
+        }
+        return s as MeTimeState;
+      },
+    },
   ),
 );
 

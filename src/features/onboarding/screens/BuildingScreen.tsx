@@ -25,11 +25,16 @@ const STROKE = 10;
 const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 const STEP_MS = 900;
+/**
+ * Extra time spread across the checklist. Three more seconds makes the wall feel
+ * built for her rather than fetched: perceived effort raises perceived value.
+ */
+const EXTRA_MS = 3000;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /**
- * "Building your wall" loader. The ring fills over ~5 s with a soft haptic beat;
+ * "Building your wall" loader. The ring fills over ~8 s with a soft haptic beat;
  * each checklist row completes with a tick sound and a firmer haptic.
  */
 export function BuildingScreen() {
@@ -39,7 +44,8 @@ export function BuildingScreen() {
   const [percent, setPercent] = useState(0);
   const progress = useSharedValue(0);
   const tick = useSoundEffect('tick', 0.6);
-  const total = steps.length * STEP_MS + 400;
+  const stepMs = STEP_MS + Math.round(EXTRA_MS / Math.max(1, steps.length));
+  const total = steps.length * stepMs + 400;
 
   useEffect(() => {
     progress.value = withTiming(1, { duration: total, easing: Easing.inOut(Easing.quad) });
@@ -57,7 +63,7 @@ export function BuildingScreen() {
           tick();
           haptics.pop();
         },
-        (i + 1) * STEP_MS,
+        (i + 1) * stepMs,
       ),
     );
     const finish = setTimeout(() => {
@@ -71,7 +77,7 @@ export function BuildingScreen() {
       timers.forEach(clearTimeout);
       clearTimeout(finish);
     };
-  }, [progress, steps, tick, total]);
+  }, [progress, steps, tick, total, stepMs]);
 
   const ringProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 

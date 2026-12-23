@@ -13,8 +13,10 @@ export function EditProfileScreen() {
   const setName = useOnboardingStore((s) => s.setName);
   const session = useAuthStore((s) => s.session);
   const [value, setValue] = useState(name);
-  const provider =
-    session?.provider === 'apple' ? 'Apple' : session?.provider === 'google' ? 'Google' : null;
+  const provider = session
+    ? (({ google: 'Google', facebook: 'Facebook', email: 'Email' } as const)[session.provider] ??
+      null)
+    : null;
 
   return (
     <Screen>

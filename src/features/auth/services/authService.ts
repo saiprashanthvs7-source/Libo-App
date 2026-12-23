@@ -1,4 +1,4 @@
-export type AuthProvider = 'apple' | 'google';
+export type AuthProvider = 'google' | 'facebook' | 'email';
 
 export type Session = {
   userId: string;
@@ -8,8 +8,10 @@ export type Session = {
 
 /**
  * Phase 1 stub. Phase 2 wires this to Supabase Auth:
- *  - Apple: `expo-apple-authentication` → `supabase.auth.signInWithIdToken({ provider: 'apple', token })`
  *  - Google: Google Sign-In → `supabase.auth.signInWithIdToken({ provider: 'google', token })`
+ *  - Facebook: `supabase.auth.signInWithOAuth({ provider: 'facebook' })` in a browser session
+ *  - Email: a magic link, `supabase.auth.signInWithOtp({ email })`
+ * The app ships on Android first, so there is no Apple sign-in.
  * Screens only call `signIn()`, so nothing else changes when the real backend lands.
  */
 export async function signIn(provider: AuthProvider): Promise<Session> {

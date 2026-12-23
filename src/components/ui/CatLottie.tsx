@@ -14,6 +14,11 @@ type Props = {
   delay?: number;
   /** Fires once the clip has played through. */
   onFinish?: () => void;
+  /**
+   * Replay the clip after a random pause in [min, max] ms each time it ends,
+   * e.g. [6000, 8000] for a blink every 6 to 8 seconds. Ignored when `loop` is on.
+   */
+  repeatEvery?: [number, number];
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 };
@@ -28,10 +33,16 @@ export const CatLottie = memo(function CatLottie({
   loop = false,
   delay = 0,
   onFinish,
+  repeatEvery,
   style,
   accessibilityLabel = 'Libo the cat',
 }: Props) {
   const ref = useRef<LottieView>(null);
+  const replay = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reduceMotion = useRef(false);
+  const [minGap, maxGap] = repeatEvery ?? [0, 0];
+
+  useEffect(() => () => clearTimeout(replay.current), []);
   const source = lottie[name] as AnimationObject;
   const height = (width * source.h) / source.w;
 
@@ -40,6 +51,7 @@ export const CatLottie = memo(function CatLottie({
     let timer: ReturnType<typeof setTimeout> | undefined;
     AccessibilityInfo.isReduceMotionEnabled()
       .then((reduce) => {
+        reduceMotion.current = reduce;
         if (cancelled || reduce) return;
         timer = setTimeout(() => ref.current?.play(), delay);
       })
@@ -65,7 +77,18 @@ export const CatLottie = memo(function CatLottie({
         resizeMode="contain"
         style={StyleSheet.absoluteFill}
         onAnimationFinish={(cancelled) => {
-          if (!cancelled) onFinish?.();
+          if (cancelled) return;
+          onFinish?.();
+          if (!loop && maxGap > 0 && !reduceMotion.current) {
+            clearTimeout(replay.current);
+            replay.current = setTimeout(
+              () => {
+                ref.current?.reset();
+                ref.current?.play();
+              },
+              minGap + Math.random() * (maxGap - minGap),
+            );
+          }
         }}
       />
     </View>

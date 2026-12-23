@@ -1,4 +1,4 @@
-export type Reason = 'night' | 'lighter' | 'bottled' | 'understand' | 'cat';
+export type Reason = 'night' | 'lighter' | 'quiet' | 'understand' | 'cat';
 export type Loudest = 'morning' | 'afternoon' | 'night' | 'allday';
 export type Coping = 'talk' | 'keep';
 export type Topic =

@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { AppText, Button, Screen } from '@/components/ui';
-import { PAGE_PADDING } from '@/theme';
+import { colors, PAGE_PADDING } from '@/theme';
 
 import { TopBar } from './TopBar';
 
@@ -17,6 +19,10 @@ type Props = {
   onContinue: () => void;
   onBack?: () => void;
   footer?: ReactNode;
+  /** 'top' hangs the art from the very top edge, behind the back button. */
+  artPosition?: 'center' | 'top';
+  /** Light shimmer on the CTA, for the one button we want her eyes on. */
+  ctaShimmer?: boolean;
 };
 
 /**
@@ -32,18 +38,34 @@ export function StoryLayout({
   onContinue,
   onBack,
   footer,
+  artPosition = 'center',
+  ctaShimmer = false,
 }: Props) {
+  const insets = useSafeAreaInsets();
+  const top = artPosition === 'top';
   return (
-    <Screen>
-      <TopBar onBack={onBack} />
-      <View style={styles.art}>{art}</View>
+    <Screen edges={top ? ['bottom'] : ['top', 'bottom']}>
+      {top ? (
+        <>
+          <View style={styles.artTop}>{art}</View>
+          <View style={[styles.topBar, { top: insets.top }]}>
+            <TopBar onBack={onBack} />
+          </View>
+          <View style={styles.spacer} />
+        </>
+      ) : (
+        <>
+          <TopBar onBack={onBack} />
+          <View style={styles.art}>{art}</View>
+        </>
+      )}
       <View style={styles.words}>
         {quote && (
           <Animated.View entering={FadeIn.duration(600).delay(200)} style={styles.quote}>
-            <AppText variant="quote" color="inkSoft">
+            <AppText variant="quote" color="inkMuted">
               {quote.paraphrased ? quote.text : `“${quote.text}”`}
             </AppText>
-            <AppText variant="caption" color="inkQuiet">
+            <AppText variant="caption" color="inkQuiet" numberOfLines={2}>
               {quote.source}
             </AppText>
           </Animated.View>
@@ -52,7 +74,7 @@ export function StoryLayout({
           entering={FadeInDown.duration(500).delay(quote ? 700 : 250)}
           style={styles.titleBlock}
         >
-          <AppText variant={quote ? 'heading' : 'titleBold'} accessibilityRole="header">
+          <AppText variant="titleBold" accessibilityRole="header">
             {title}
           </AppText>
           {body ? (
@@ -67,7 +89,7 @@ export function StoryLayout({
         style={styles.footer}
       >
         {footer}
-        <Button label={ctaLabel} onPress={onContinue} />
+        <Button label={ctaLabel} onPress={onContinue} shimmer={ctaShimmer} />
       </Animated.View>
     </Screen>
   );
@@ -75,8 +97,16 @@ export function StoryLayout({
 
 const styles = StyleSheet.create({
   art: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: PAGE_PADDING },
-  words: { paddingHorizontal: PAGE_PADDING, gap: 18 },
-  quote: { gap: 8 },
+  words: { paddingHorizontal: PAGE_PADDING, gap: 22 },
+  artTop: { alignItems: 'flex-end' },
+  topBar: { position: 'absolute', left: 0, right: 0 },
+  spacer: { flex: 1 },
+  quote: {
+    gap: 8,
+    paddingLeft: 14,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.lineSoft,
+  },
   titleBlock: { gap: 8 },
   footer: { paddingHorizontal: PAGE_PADDING, paddingTop: 24, paddingBottom: 12, gap: 12 },
 });

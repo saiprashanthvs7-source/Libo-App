@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { pawHref } from '@/features/rewards/actions';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -38,7 +39,7 @@ export function PawsScreen() {
         {pending.length > 0 && (
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push(`/paw/${pending[0]}?celebrate=1`)}
+            onPress={() => router.push(pawHref(pending[0], 'paws'))}
             style={[styles.next, styles.ready]}
           >
             <Icon name="sparkle" size={22} color="ink" />

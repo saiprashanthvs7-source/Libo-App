@@ -13,7 +13,7 @@ export function HelloScreen() {
     <Screen>
       <View style={styles.art}>
         <Animated.View entering={FadeIn.duration(500)}>
-          <CatLottie name="sit" width={230} delay={300} />
+          <CatLottie name="sit" width={230} delay={300} repeatEvery={[2200, 3600]} />
         </Animated.View>
       </View>
       <View style={styles.words}>

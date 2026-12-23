@@ -32,8 +32,8 @@ export const MoodPicker = memo(function MoodPicker({
             }}
             style={[styles.tile, on && styles.on]}
           >
-            <MoodFace mood={m.id} size={28} inverted={on} />
-            <AppText variant="caption" color={on ? 'white' : 'inkSoft'}>
+            <MoodFace mood={m.id} size={32} inverted={on} />
+            <AppText variant="caption" color={on ? 'white' : 'inkSoft'} align="center">
               {m.label}
             </AppText>
           </Pressable>

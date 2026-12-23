@@ -24,21 +24,6 @@ export const images = {
     catPeek: require('@assets/images/home/cat-home-peek.png'),
     wallBackground: require('@assets/images/home/home-wall-bg.png'),
   },
-  /** The 12 paw rewards (sticker style, transparent, 360 × 480, paw anchored to the bottom). */
-  paws: {
-    highFive: require('@assets/images/paws/paw-01-highfive-black.png'),
-    yo: require('@assets/images/paws/paw-02-peace-tabby.png'),
-    love: require('@assets/images/paws/paw-03-heart-ginger.png'),
-    thumbsUp: require('@assets/images/paws/paw-04-thumbs-grey.png'),
-    hello: require('@assets/images/paws/paw-05-wave-calico.png'),
-    fistBump: require('@assets/images/paws/paw-06-fist-black.png'),
-    cozyCup: require('@assets/images/paws/paw-07-tea-tabby.png'),
-    bookworm: require('@assets/images/paws/paw-08-book-cow.png'),
-    micDrop: require('@assets/images/paws/paw-09-mic-ginger.png'),
-    napTime: require('@assets/images/paws/paw-10-nap-grey.png'),
-    patPat: require('@assets/images/paws/paw-11-patpat-black.png'),
-    tinyCrown: require('@assets/images/paws/paw-12-crown-calico.png'),
-  },
 } as const;
 
 /** Lottie compositions exported from the Figma cats (4 s, 30 fps unless noted). */
@@ -72,6 +57,7 @@ export const sounds = {
 
 /** Seamless 14 s loops for Me time. */
 export const ambience = {
+  calmGarden: require('@assets/sounds/ambience/calm-garden.m4a'),
   rainOnWindow: require('@assets/sounds/ambience/rain-on-window.m4a'),
   oceanHush: require('@assets/sounds/ambience/ocean-hush.m4a'),
   brownNoise: require('@assets/sounds/ambience/brown-noise.m4a'),
@@ -85,4 +71,22 @@ export const ambience = {
 export type LottieName = keyof typeof lottie;
 export type SoundName = keyof typeof sounds;
 export type AmbienceName = keyof typeof ambience;
-export type PawImageName = keyof typeof images.paws;
+/**
+ * The 12 paw rewards. The art lives as SVG in assets/images/paws/svg and is compiled to
+ * animatable path data by scripts/paw_svg.py (src/features/rewards/model/pawVectors.ts).
+ */
+export const PAW_IMAGE_NAMES = [
+  'highFive',
+  'yo',
+  'love',
+  'thumbsUp',
+  'hello',
+  'fistBump',
+  'cozyCup',
+  'bookworm',
+  'micDrop',
+  'napTime',
+  'patPat',
+  'tinyCrown',
+] as const;
+export type PawImageName = (typeof PAW_IMAGE_NAMES)[number];

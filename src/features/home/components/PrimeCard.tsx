@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { pawHref } from '@/features/rewards/actions';
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -52,7 +53,7 @@ export const PrimeCard = memo(function PrimeCard({
           <Button
             label="Collect paw"
             compact
-            onPress={() => router.push(`/paw/${paw.id}?celebrate=1`)}
+            onPress={() => router.push(pawHref(paw.id, 'home'))}
           />
         </Card>
       );

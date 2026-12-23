@@ -1,4 +1,5 @@
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { ambience, sounds, type AmbienceName, type SoundName } from '@/constants/assets';
@@ -44,29 +45,36 @@ export function useSoundEffect(name: SoundName, volume = 0.7) {
   }, [player]);
 }
 
-/** Looping ambience (Me time explainer). Starts on mount, stops on unmount. */
+/**
+ * Looping ambience for one screen (the Me time explainer). Plays only while the
+ * screen is focused: pushing the next screen stops it, coming back starts it again
+ * from the top. It never leaks into the rest of onboarding.
+ */
 export function useAmbientLoop(
   name: SoundName,
   { muted, volume = 0.35 }: { muted: boolean; volume?: number },
 ) {
   const player = useAudioPlayer(sounds[name]);
 
-  useEffect(() => {
-    player.loop = true;
-    player.volume = volume;
-    try {
-      player.play();
-    } catch {
-      // autoplay can be blocked on web until the first tap
-    }
-    return () => {
+  useFocusEffect(
+    useCallback(() => {
+      player.loop = true;
+      player.volume = volume;
       try {
-        player.pause();
+        player.seekTo(0);
+        player.play();
       } catch {
-        // already released
+        // autoplay can be blocked on web until the first tap
       }
-    };
-  }, [player, volume]);
+      return () => {
+        try {
+          player.pause();
+        } catch {
+          // already released
+        }
+      };
+    }, [player, volume]),
+  );
 
   useEffect(() => {
     player.muted = muted;

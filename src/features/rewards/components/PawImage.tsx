@@ -1,12 +1,17 @@
-import { Image } from 'expo-image';
 import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { View } from 'react-native';
+import Svg, { G, Path } from 'react-native-svg';
 
-import { images } from '@/constants/assets';
-
+import { PAW_VECTORS } from '../model/pawVectors';
 import type { PawDef } from '../model/paws';
 
-/** A paw sticker. Locked paws render greyed and faint, so she can see what's coming. */
+const LOCKED_FILL = '#B8B8BD';
+
+/**
+ * A paw sticker drawn from its vector (assets/images/paws/svg). The box is 3:4 and the arm
+ * always sits on the bottom edge. Locked paws render as a flat grey shape, so she can see
+ * what's coming without seeing it in colour.
+ */
 export const PawImage = memo(function PawImage({
   paw,
   width,
@@ -16,15 +21,26 @@ export const PawImage = memo(function PawImage({
   width: number;
   locked?: boolean;
 }) {
+  const v = PAW_VECTORS[paw.image];
   return (
-    <Image
-      source={images.paws[paw.image]}
-      style={[{ width, height: (width * 4) / 3 }, locked && styles.locked]}
-      contentFit="contain"
+    <View
+      style={{ width, height: (width * 4) / 3, opacity: locked ? 0.45 : 1 }}
+      accessible
+      accessibilityRole="image"
       accessibilityLabel={`${paw.name} paw${locked ? ', locked' : ''}`}
-      tintColor={locked ? '#B8B8BD' : undefined}
-    />
+    >
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox={v.viewBox.join(' ')}
+        preserveAspectRatio="xMidYMax meet"
+      >
+        <G>
+          {v.paths.map((p, i) => (
+            <Path key={i} d={p.d} fill={locked ? LOCKED_FILL : p.fill} fillOpacity={p.opacity} />
+          ))}
+        </G>
+      </Svg>
+    </View>
   );
 });
-
-const styles = StyleSheet.create({ locked: { opacity: 0.45 } });

@@ -94,7 +94,7 @@ export const STORIES: Story[] = [
     author: 'Matthew Lieberman · UCLA',
     readMinutes: 3,
     shape: 'stack',
-    tags: ['coping:keep', 'reason:bottled', 'heavy'],
+    tags: ['coping:keep', 'heavy'],
     slides: [
       {
         kind: 'idea',
@@ -127,7 +127,7 @@ export const STORIES: Story[] = [
     author: 'Sabine Sonnentag · psychologist',
     readMinutes: 2,
     shape: 'pyramid',
-    tags: ['work', 'loudest:allday', 'mood:tired'],
+    tags: ['work', 'loudest:allday', 'reason:quiet', 'mood:tired'],
     slides: [
       {
         kind: 'idea',

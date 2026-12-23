@@ -14,26 +14,34 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
-import { AppText, Icon, IconButton } from '@/components/ui';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { AppText, CatLottie, Icon, IconButton } from '@/components/ui';
 import { images } from '@/constants/assets';
 import { useJournalStore } from '@/features/journal/store';
 import { useMeTimeStore } from '@/features/metime/store';
 import { useOnboardingStore } from '@/features/onboarding/store';
-import { PawImage } from '@/features/rewards/components/PawImage';
-import { nextPaw, PAW_BY_ID } from '@/features/rewards/model/paws';
+import { nextPaw } from '@/features/rewards/model/paws';
 import { useOwnedPaws, useProgressSnapshot } from '@/features/rewards/progress';
 import { useRewardsStore } from '@/features/rewards/store';
 import { finishedToday, useStoriesStore } from '@/features/stories/store';
 import { useStreak } from '@/features/streak/useStreak';
 import { dayPart, localDay } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
-import { colors, PAGE_PADDING, radius } from '@/theme';
+import { colors, PAGE_PADDING } from '@/theme';
 
 import { PrimeCard } from '../components/PrimeCard';
+import { RewardChip } from '../components/RewardChip';
 import { TAB_BAR_HEIGHT } from '../components/TabBar';
 import { WallNotes } from '../components/WallNotes';
 import { useKnockTime } from '../hooks/useKnockTime';
 import { primeHeadline, selectPrime } from '../model/prime';
+
+const CAT_W = 290;
+const CAT_H = (CAT_W * 420) / 800;
+/** Height of the soft white fade under the fixed header. */
+const FADE = 28;
+const HEADER_BG = colors.white;
 
 /**
  * Home: Libo peeking over the wall, a greeting, the wall itself, and exactly
@@ -78,6 +86,7 @@ export function HomeScreen() {
 
   const head = primeHeadline(prime, { name, streak: streak.current, dayPart: dayPart() });
   const isNew = prime.kind === 'first-note' && notes.length === 0;
+  const headerH = insets.top + CAT_H;
 
   return (
     <View style={styles.fill}>
@@ -89,41 +98,10 @@ export function HomeScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 32 },
+          { paddingTop: headerH, paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 32 },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.top, { paddingTop: insets.top }]}>
-          <Animated.View entering={FadeIn.duration(600)} style={styles.catWrap}>
-            <Image
-              source={images.home.catPeek}
-              style={styles.cat}
-              contentFit="contain"
-              accessibilityLabel="Libo peeking over the wall"
-            />
-          </Animated.View>
-          <View style={[styles.bar, { top: insets.top + 8 }]}>
-            <IconButton
-              name="user"
-              label="Profile and settings"
-              onPress={() => router.push('/profile')}
-              tone="light"
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${owned.length} paws collected`}
-              onPress={() => {
-                haptics.select();
-                router.push('/paws');
-              }}
-              style={styles.pawChip}
-            >
-              <PawImage paw={PAW_BY_ID['high-five']} width={18} />
-              <AppText variant="label">{String(owned.length)}</AppText>
-            </Pressable>
-          </View>
-        </View>
-
         <Animated.View entering={FadeInDown.duration(500).delay(150)} style={styles.head}>
           <AppText variant="titleBold" align="center" accessibilityRole="header">
             {head.title}
@@ -156,6 +134,40 @@ export function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Fixed header: Libo, profile and paws stay put; the wall scrolls under a white fade. */}
+      <View style={[styles.header, { height: headerH + FADE }]} pointerEvents="box-none">
+        <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <LinearGradient id="homeFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={HEADER_BG} stopOpacity={1} />
+              <Stop offset={headerH / (headerH + FADE)} stopColor={HEADER_BG} stopOpacity={0.96} />
+              <Stop offset="1" stopColor={HEADER_BG} stopOpacity={0} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#homeFade)" />
+        </Svg>
+        <View style={[styles.top, { paddingTop: insets.top }]} pointerEvents="none">
+          <Animated.View entering={FadeIn.duration(600)} style={styles.catWrap}>
+            <CatLottie
+              name="peek"
+              width={CAT_W}
+              delay={900}
+              repeatEvery={[6000, 8000]}
+              accessibilityLabel="Libo peeking over the wall"
+            />
+          </Animated.View>
+        </View>
+        <View style={[styles.bar, { top: insets.top + 8 }]}>
+          <IconButton
+            name="user"
+            label="Profile and settings"
+            onPress={() => router.push('/profile')}
+            tone="light"
+          />
+          <RewardChip count={owned.length} waiting={pending.length > 0} />
+        </View>
+      </View>
     </View>
   );
 }
@@ -194,9 +206,9 @@ function BigWrite() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.surfaceMuted },
   content: { flexGrow: 1 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0 },
   top: { alignItems: 'center' },
   catWrap: { alignItems: 'center' },
-  cat: { width: 260, height: 168 },
   bar: {
     position: 'absolute',
     left: PAGE_PADDING - 4,
@@ -205,16 +217,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  pawChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    height: 40,
-    paddingHorizontal: 12,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-  },
-  head: { paddingHorizontal: PAGE_PADDING, marginTop: 28, gap: 6, alignItems: 'center' },
+  head: { paddingHorizontal: PAGE_PADDING, marginTop: 20, gap: 6, alignItems: 'center' },
   streakChip: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.line },
   statusOn: { backgroundColor: colors.success },

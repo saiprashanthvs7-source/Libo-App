@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 
 import { AppText, Button, Screen } from '@/components/ui';
 import { PAGE_PADDING } from '@/theme';
@@ -62,10 +62,7 @@ export function QuestionLayout({
       </Body>
       <View style={styles.footer}>
         {canContinue && (
-          <Animated.View
-            entering={FadeInDown.springify().damping(18)}
-            exiting={FadeOutDown.duration(150)}
-          >
+          <Animated.View entering={FadeIn.duration(320)} exiting={FadeOut.duration(150)}>
             <Button label={ctaLabel} onPress={onContinue} />
           </Animated.View>
         )}
