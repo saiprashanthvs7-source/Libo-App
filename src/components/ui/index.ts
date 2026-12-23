@@ -17,3 +17,4 @@ export { PopTitle } from './PopTitle';
 export { Shimmer } from './Shimmer';
 export { Typewriter } from './Typewriter';
 export { ShimmerText } from './ShimmerText';
+export { HighlightText } from './HighlightText';

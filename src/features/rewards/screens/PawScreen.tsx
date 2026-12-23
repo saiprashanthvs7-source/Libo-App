@@ -10,7 +10,7 @@ import {
   Confetti,
   Icon,
   IconButton,
-  PopTitle,
+  HighlightText,
   ProgressBar,
   Screen,
   Typewriter,
@@ -27,7 +27,8 @@ import { PAW_BY_ID, PAWS, type PawId } from '../model/paws';
 import { useOwnedPaws, useProgressSnapshot } from '../progress';
 import { useRewardsStore } from '../store';
 
-const TITLE_STAGGER = 60;
+const TITLE_DELAY = 500;
+const TITLE_SWEEP = 900;
 
 /**
  * One template for every paw, in two states.
@@ -104,7 +105,7 @@ export function PawScreen() {
   };
 
   const title = unlocked && fresh && !paw.name.endsWith('!') ? `${paw.name}!` : paw.name;
-  const titleDone = 500 + title.length * TITLE_STAGGER;
+  const titleDone = TITLE_DELAY + TITLE_SWEEP;
   const heroW = Math.min(300, width * 0.72, height * 0.36);
   const ring = Math.min(250, width * 0.6);
   const progressText =
@@ -125,12 +126,18 @@ export function PawScreen() {
           </AppText>
         </Animated.View>
         {unlocked ? (
-          <PopTitle text={title} delay={500} stagger={TITLE_STAGGER} />
+          <Animated.View entering={FadeInDown.duration(400).delay(300)}>
+            <HighlightText text={title} delay={TITLE_DELAY} duration={TITLE_SWEEP} />
+          </Animated.View>
         ) : (
           <Animated.View entering={FadeInDown.duration(450).delay(300)}>
-            <AppText variant="hero" align="center" accessibilityRole="header">
-              {paw.name}
-            </AppText>
+            <HighlightText
+              text={paw.name}
+              delay={TITLE_DELAY}
+              duration={TITLE_SWEEP}
+              from={colors.line}
+              to={colors.surface}
+            />
           </Animated.View>
         )}
         <View style={styles.identity}>

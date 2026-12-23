@@ -116,17 +116,18 @@ export function useAmbientLoop(
  * smoothly when the sound changes, is muted, or the screen ends. Pass
  * `name = null` for silence.
  *
- * Playback waits for the file to finish loading (on Android `play()` before that is
- * silently dropped), and it pauses whenever the screen loses focus.
+ * One player is kept for the whole screen and its source swapped with `replace()`.
+ * Recreating the player per sound left the load status stale, so on Android every
+ * sound except the first was asked to play before it had loaded and stayed silent.
+ * Now playback starts only once the player itself reports the new file is loaded.
  */
 export function useMeTimeAmbience(
   name: AmbienceName | null,
   { playing, muted, volume = 0.45 }: { playing: boolean; muted: boolean; volume?: number },
 ) {
-  const player = useAudioPlayer(name ? ambience[name] : null);
-  const status = useAudioPlayerStatus(player);
-  const loaded = !!name && status.isLoaded;
+  const player = useAudioPlayer(null);
   const fade = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [ready, setReady] = useState<AmbienceName | null>(null);
   const [focused, setFocused] = useState(true);
 
   useFocusEffect(
@@ -136,22 +137,53 @@ export function useMeTimeAmbience(
     }, []),
   );
 
+  // Swap the source, then wait until this file is really loaded.
   useEffect(() => {
+    if (!name) return;
+    let tries = 0;
+    let poll: ReturnType<typeof setInterval> | null = null;
     try {
-      player.loop = true;
+      player.pause();
       player.volume = 0;
+      player.loop = true;
+      player.replace(ambience[name]);
     } catch {
-      // released
+      return;
     }
-  }, [player]);
+    poll = setInterval(() => {
+      tries += 1;
+      let loaded = false;
+      try {
+        loaded = player.isLoaded;
+      } catch {
+        loaded = false;
+      }
+      if (loaded || tries > 80) {
+        if (poll) clearInterval(poll);
+        if (loaded) setReady(name);
+      }
+    }, 100);
+    return () => {
+      if (poll) clearInterval(poll);
+    };
+  }, [player, name]);
 
   useEffect(() => {
     if (fade.current) clearInterval(fade.current);
-    if (!loaded) return;
-    const target = playing && focused && !muted ? volume : 0;
+    const loaded = !!name && ready === name;
+    const target = loaded && playing && focused && !muted ? volume : 0;
+    if (!loaded && target === 0) {
+      try {
+        player.pause();
+      } catch {
+        // released
+      }
+      return;
+    }
     const start = player.volume ?? 0;
     if (target > 0) {
       try {
+        player.loop = true;
         if (!player.playing) player.play();
       } catch {
         // autoplay can be blocked on web until the first tap
@@ -174,7 +206,7 @@ export function useMeTimeAmbience(
     return () => {
       if (fade.current) clearInterval(fade.current);
     };
-  }, [player, loaded, playing, focused, muted, volume]);
+  }, [player, name, ready, playing, focused, muted, volume]);
 
   useEffect(
     () => () => {
