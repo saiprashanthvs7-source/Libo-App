@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -8,22 +9,52 @@ import { addDays, shortDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { colors, PAGE_PADDING, radius } from '@/theme';
 
+import { topicPhrase } from '@/features/onboarding/model/summary';
+import { selectAnswers, useOnboardingStore } from '@/features/onboarding/store';
+import type { OnboardingAnswers } from '@/features/onboarding/model/types';
+
 import { useSettingsStore, type Plan } from '../store';
 
-/** The one set of benefit lines every paywall uses (free tier stays generous). */
-export const PLUS_BENEFITS = [
-  {
-    icon: 'book' as const,
-    title: 'Every story made from your notes',
-    sub: 'Free gets one “For you” story a week',
-  },
-  {
-    icon: 'music' as const,
-    title: 'All Me time sounds and lengths',
-    sub: '3, 5 or 10 minutes, every sound',
-  },
-  { icon: 'calendar' as const, title: 'A monthly look-back of your wall', sub: 'Coming soon' },
-];
+/**
+ * Benefit lines, written as results and echoing her onboarding answers (free tier
+ * stays generous).
+ */
+export function plusBenefits(a: OnboardingAnswers) {
+  return [
+    {
+      icon: 'book' as const,
+      title: 'A story for every note you write',
+      sub: `About ${topicPhrase(a)}. Free gets one a week.`,
+    },
+    {
+      icon: 'music' as const,
+      title: `Me time that fits your ${a.dailyMinutes ?? 5} minutes`,
+      sub: 'Every sound and length: 3, 5 or 10 minutes',
+    },
+    {
+      icon: 'calendar' as const,
+      title: 'See how far you’ve come',
+      sub: 'A monthly look-back of your wall · coming soon',
+    },
+  ];
+}
+
+/** The headline repeats what she said brought her to Libo. */
+function headlineFor(a: OnboardingAnswers): string {
+  const name = a.name ? `, ${a.name}` : '';
+  switch (a.reason) {
+    case 'night':
+      return `Quieter nights${name}, starting tonight.`;
+    case 'lighter':
+      return `Lighter evenings${name}, even after hard days.`;
+    case 'quiet':
+      return `A few minutes that are yours${name}, every day.`;
+    case 'understand':
+      return `Understand yourself a little more${name}, every day.`;
+    default:
+      return `Everything Libo can do for you${name}.`;
+  }
+}
 
 export const FREE_FOREVER = [
   'All your notes and Libo’s replies',
@@ -40,6 +71,8 @@ export function PlusScreen() {
   const [plan, setPlan] = useState<Plan>('yearly');
   const setPlus = useSettingsStore((s) => s.setPlus);
   const trialEnds = addDays(new Date(), 7);
+  const answers = useOnboardingStore(useShallow(selectAnswers));
+  const benefits = plusBenefits(answers);
 
   const start = () => {
     haptics.success();
@@ -66,11 +99,11 @@ export function PlusScreen() {
           <AppText variant="eyebrow" color="inkQuiet">
             LIBO+
           </AppText>
-          <AppText variant="titleBold">Everything Libo can do for you.</AppText>
+          <AppText variant="titleBold">{headlineFor(answers)}</AppText>
         </Animated.View>
 
         <View style={styles.benefits}>
-          {PLUS_BENEFITS.map((b) => (
+          {benefits.map((b) => (
             <View key={b.title} style={styles.benefit}>
               <View style={styles.bIcon}>
                 <Icon name={b.icon} size={18} />
@@ -103,15 +136,18 @@ export function PlusScreen() {
 
         {plan === 'yearly' ? (
           <View style={styles.timeline}>
-            <AppText variant="caption" color="inkMuted">{`Today: everything opens · ₹0`}</AppText>
             <AppText
               variant="caption"
               color="inkMuted"
-            >{`Day 5: we remind you the trial is ending`}</AppText>
+            >{`Today: everything opens. You pay ₹0`}</AppText>
             <AppText
               variant="caption"
               color="inkMuted"
-            >{`${shortDate(trialEnds)}: ₹1,499 for the year, unless you cancel`}</AppText>
+            >{`Day 5: we remind you, 2 days before it ends`}</AppText>
+            <AppText
+              variant="caption"
+              color="inkMuted"
+            >{`${shortDate(trialEnds)}: ₹1,499 for the year. Cancel before and pay nothing`}</AppText>
           </View>
         ) : null}
 
@@ -131,11 +167,11 @@ export function PlusScreen() {
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          label={plan === 'yearly' ? 'Start 7 days free' : 'Get Libo+ monthly'}
+          label={plan === 'yearly' ? 'Start my 7 free days' : 'Get Libo+ monthly'}
           onPress={start}
         />
         <AppText variant="caption" color="inkQuiet" align="center">
-          {`Billed through ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'}. Cancel anytime.`}
+          {`${plan === 'yearly' ? 'Nothing to pay today. ' : ''}Billed through ${Platform.OS === 'ios' ? 'the App Store' : 'Google Play'}. Cancel anytime.`}
         </AppText>
       </View>
     </Screen>

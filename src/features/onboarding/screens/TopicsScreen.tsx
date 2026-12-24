@@ -19,7 +19,7 @@ export function TopicsScreen() {
       onBack={back}
       progress={progress}
       title="What’s taking up space in your head?"
-      subtitle="Pick all that fit. Libo won’t pry."
+      subtitle="Your stories and prompts will be about these. Pick all that fit."
       canContinue={topics.length > 0}
       onContinue={next}
       scroll
@@ -59,6 +59,7 @@ export function DailyTimeScreen() {
       onBack={back}
       progress={progress}
       title="How much time can you give yourself each day?"
+      subtitle="Your Me time and reminders will fit into this."
       canContinue={minutes != null}
       onContinue={next}
     >

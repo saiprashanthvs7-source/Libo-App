@@ -19,7 +19,7 @@ export function ReasonScreen() {
       onBack={back}
       progress={progress}
       title={`What brings you to Libo, ${name || 'friend'}?`}
-      subtitle="Pick the one that feels most true."
+      subtitle="Pick the one that feels most true. I’ll build your wall around it."
       canContinue={reason != null}
       onContinue={next}
       scroll
@@ -49,7 +49,7 @@ export function HeavinessScreen() {
       onBack={back}
       progress={progress}
       title="How heavy has your head felt lately?"
-      subtitle="Slide it. No wrong answer."
+      subtitle="No wrong answer. This sets how gentle your first prompts are."
       canContinue={touched}
       onContinue={next}
     >
@@ -71,6 +71,7 @@ export function LoudestScreen() {
       onBack={back}
       progress={progress}
       title="When does your mind get loudest?"
+      subtitle="I’ll knock at that time, not at random."
       canContinue={loudest != null}
       onContinue={next}
       scroll
@@ -100,6 +101,7 @@ export function CopingScreen() {
       onBack={back}
       progress={progress}
       title="When something feels heavy, you usually…"
+      subtitle="So my replies fit the way you deal with things."
       canContinue={coping != null}
       onContinue={next}
     >

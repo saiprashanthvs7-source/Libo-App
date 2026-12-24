@@ -44,7 +44,7 @@ export function DayOneScreen() {
           Your wall has its first note.
         </AppText>
         <AppText variant="bodySmall" color="inkQuiet" align="center">
-          Most people never write the first line. You did.
+          The first line is the hardest one. It gets easier from here.
         </AppText>
       </Animated.View>
 

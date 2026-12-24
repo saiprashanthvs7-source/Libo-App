@@ -60,7 +60,7 @@ export function SignUpScreen() {
           {`Save your wall, ${name || 'friend'}.`}
         </AppText>
         <AppText variant="bodySmall" color="inkMuted">
-          Sign in so your notes stay yours, even on a new phone. Libo never shares them.
+          So your notes stay yours, even if you lose or change your phone. Libo never shares them.
         </AppText>
       </Animated.View>
       <Animated.View entering={FadeInDown.duration(500).delay(150)} style={styles.card}>

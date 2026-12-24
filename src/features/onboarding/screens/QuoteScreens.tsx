@@ -29,8 +29,8 @@ export function QuoteHeavyScreen() {
       }}
       title={
         heaviness >= 6
-          ? 'Heavy weeks happen. You’re in the right place.'
-          : 'Lighter weeks count too. Let’s keep it that way.'
+          ? 'Heavy weeks happen. Your wall will start gentle.'
+          : 'Lighter weeks count too. Your wall will help keep them light.'
       }
       ctaLabel="Next"
       onContinue={next}
@@ -59,8 +59,8 @@ export function QuoteWordsScreen() {
       }}
       title={
         keepsIn
-          ? 'Keeping it in is really common. That’s what your wall is for.'
-          : 'Talking helps. Writing helps the quiet days too.'
+          ? 'Keeping it in is really common. Your wall is a safe place to let it out.'
+          : 'Talking helps. Your wall is there for the days you can’t talk.'
       }
       ctaLabel="Next"
       onContinue={next}
@@ -91,7 +91,7 @@ export function QuoteWithinScreen() {
         source: '— Marcus Aurelius · Meditations, Book VII (George Long translation, 1862)',
       }}
       title={`${['', '', 'Two', '', '', 'Five', '', '', '', '', 'Ten'][minutes] ?? minutes} minutes a day is plenty.`}
-      ctaLabel="Build my journal wall"
+      ctaLabel="Build my wall"
       ctaShimmer
       onContinue={next}
     />

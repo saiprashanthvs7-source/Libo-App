@@ -18,8 +18,8 @@ import { PAGE_PADDING } from '@/theme';
 const HEART_POP_MS = [6, 14, 22, 30, 38, 46].map((f) => Math.round((f / 30) * 1000));
 /** The paw takes two seconds to rise and settle; the words then type for about three. */
 const RISE_MS = 2000;
-const LINE_ONE = 'What you write here stays between us.';
-const LINE_TWO = 'Always.';
+const LINE_ONE = 'Write it down. Feel lighter tonight.';
+const LINE_TWO = 'Only you and Libo will ever read it.';
 const TYPE_SPEED = 3000 / ((LINE_ONE.length + LINE_TWO.length) / 2);
 
 /**

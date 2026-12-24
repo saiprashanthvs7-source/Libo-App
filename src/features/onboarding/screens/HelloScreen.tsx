@@ -25,7 +25,8 @@ export function HelloScreen() {
         </Animated.View>
         <Animated.View entering={FadeInDown.duration(600).delay(1000)}>
           <AppText variant="body" color="inkSoft">
-            I guard everything you write. Pinky promise.
+            I help you clear your head in a few minutes a day. And I guard every word. Pinky
+            promise.
           </AppText>
         </Animated.View>
         <Animated.View entering={FadeIn.duration(600).delay(1700)}>

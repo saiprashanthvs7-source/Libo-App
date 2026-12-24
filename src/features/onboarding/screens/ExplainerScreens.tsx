@@ -34,8 +34,8 @@ export function WallScreen() {
           contentFit="contain"
         />
       }
-      title="Write it. Hang it on my wall."
-      body="No one sees it but you. I guard it. You feel lighter, and things get clearer."
+      title="Write it down. Feel it get lighter."
+      body="Each note hangs on your wall, where only you can see it. Even one line can make a busy head feel quieter."
       ctaLabel="Next"
       onContinue={next}
     />
@@ -83,7 +83,7 @@ export function MeTimeScreen() {
         </View>
       }
       title="No tricks. Just you"
-      body="Set a few minutes with yourself. Each time, you understand yourself a little more."
+      body="Press start and just be. A few minutes later you’re calmer, and you know yourself a little better."
       ctaLabel="Next"
       onContinue={next}
     />
@@ -114,7 +114,7 @@ export function StoriesIntroScreen() {
           ))}
         </View>
       }
-      title="Tiny stories that make sense of you."
+      title="Two-minute stories that explain what you feel."
       body="Two-minute reads from psychologists and old philosophers, picked for what you’re going through. Each ends with one small thing to try tonight."
       ctaLabel="Next"
       onContinue={next}

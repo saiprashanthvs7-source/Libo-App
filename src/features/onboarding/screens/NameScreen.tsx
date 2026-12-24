@@ -49,7 +49,7 @@ export function NameScreen() {
       <QuestionLayout
         onBack={back}
         title="What should I call you?"
-        subtitle="A first name, a nickname, anything that feels like you. Or keep mine."
+        subtitle="I’ll use it on your wall and in every note I write back. A nickname works too."
         canContinue={valid}
         onContinue={submit}
       >

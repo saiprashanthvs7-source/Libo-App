@@ -148,7 +148,7 @@ export function BuildingScreen() {
             {`Building your wall, ${answers.name || 'friend'}.`}
           </AppText>
           <AppText variant="bodySmall" color="inkMuted" align="center">
-            Made from your answers. Give Libo a few seconds.
+            Made from your answers, nobody else’s. A few seconds.
           </AppText>
         </Animated.View>
       </View>

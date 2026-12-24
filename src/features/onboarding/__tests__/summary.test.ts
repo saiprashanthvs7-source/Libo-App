@@ -17,7 +17,7 @@ describe('onboarding summary', () => {
     expect(buildingSteps(a, new Date(2026, 11, 1))).toEqual([
       'Hanging 31 pockets for December',
       'Setting a 9:30 PM knock (nights are loud)',
-      'Choosing your first 5 stories',
+      'Choosing 5 stories for a mind that won’t switch off',
       'Picking cards about work and the future',
       'Saving you 5 minutes of Me time',
     ]);

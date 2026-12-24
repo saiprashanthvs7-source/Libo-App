@@ -41,10 +41,10 @@ export function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.duration(500)} style={styles.head}>
           <AppText variant="eyebrow" color="inkQuiet">
-            YOUR LIBO PROFILE
+            YOUR WALL IS READY
           </AppText>
           <AppText variant="title" accessibilityRole="header">
-            {`Here’s what Libo knows, ${a.name || 'friend'}.`}
+            {`Made for you, ${a.name || 'friend'}.`}
           </AppText>
         </Animated.View>
 
@@ -109,10 +109,10 @@ export function ProfileScreen() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(500).delay(T.note)} style={styles.note}>
-          <AppText variant="label">You can change these anytime</AppText>
+          <AppText variant="label">Your first note takes one line</AppText>
           <AppText variant="bodySmall" color="inkMuted">
-            Libo uses this to pick your prompts and stories. Your first note helps it understand you
-            even better.
+            Write it now and see what Libo does with it. Your prompts and stories already follow
+            these answers, and you can change them anytime.
           </AppText>
         </Animated.View>
       </ScrollView>
