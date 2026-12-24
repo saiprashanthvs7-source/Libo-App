@@ -38,8 +38,18 @@ const QUESTION_STEPS: OnboardingStep[] = [
   'daily-time',
 ];
 
-/** After the profile: the first-note path, then sign-up, then home. */
-export const FIRST_NOTE_STEPS = ['mood', 'write', 'reading', 'reply', 'day-one'] as const;
+/**
+ * After the profile: the first-note path (the "wow" moment), then the Libo+ offer,
+ * then sign-up as late as possible, then home.
+ */
+export const FIRST_NOTE_STEPS = ['mood', 'write', 'reading', 'reply', 'day-one', 'offer'] as const;
+
+/**
+ * The question bar starts with a head start: getting the app and telling Libo her
+ * name count as steps already done, so the bar never starts empty (people finish a
+ * task far more often when they feel they've already begun).
+ */
+const HEAD_START = 2;
 
 export const routes = {
   signUp: '/sign-up' as Href,
@@ -64,6 +74,6 @@ export function useOnboardingStep(step: OnboardingStep) {
     next,
     back,
     /** 0–1 progress through the question block, or null outside it. */
-    progress: qIndex >= 0 ? (qIndex + 1) / QUESTION_STEPS.length : null,
+    progress: qIndex >= 0 ? (qIndex + 1 + HEAD_START) / (QUESTION_STEPS.length + HEAD_START) : null,
   };
 }

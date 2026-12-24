@@ -66,8 +66,12 @@ export const FREE_FOREVER = [
 /**
  * Libo+ paywall (one component for every entry point). Purchases are a stub
  * until RevenueCat is wired; the copy and plan cards are final.
+ *
+ * `onDone` is used at the end of onboarding, where closing or starting the trial
+ * carries on to sign-up instead of going back.
  */
-export function PlusScreen() {
+export function PlusScreen({ onDone }: { onDone?: () => void } = {}) {
+  const leave = onDone ?? (() => router.back());
   const [plan, setPlan] = useState<Plan>('yearly');
   const setPlus = useSettingsStore((s) => s.setPlus);
   const trialEnds = addDays(new Date(), 7);
@@ -81,14 +85,14 @@ export function PlusScreen() {
       since: new Date().toISOString(),
       trialEnds: plan === 'yearly' ? trialEnds.toISOString() : undefined,
     });
-    router.back();
+    leave();
   };
 
   return (
     <Screen>
       <View style={styles.top}>
-        <IconButton name="close" label="Not now" onPress={() => router.back()} />
-        <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={10}>
+        <IconButton name="close" label="Not now" onPress={leave} />
+        <Pressable accessibilityRole="button" onPress={leave} hitSlop={10}>
           <AppText variant="caption" color="inkQuiet">
             Restore
           </AppText>

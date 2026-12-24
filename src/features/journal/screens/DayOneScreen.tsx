@@ -83,7 +83,7 @@ export function DayOneScreen() {
       </Animated.View>
 
       <View style={styles.footer}>
-        <Button label="Go ahead" onPress={() => router.push('/sign-up')} />
+        <Button label="Go ahead" onPress={() => router.push('/offer')} />
       </View>
       {lit && <Confetti width={width} height={height} />}
     </Screen>
