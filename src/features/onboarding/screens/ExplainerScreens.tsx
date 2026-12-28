@@ -29,9 +29,11 @@ export function WallScreen() {
       onBack={back}
       art={
         <Image
-          source={images.onboarding.explainerWallNotes}
+          source={images.onboarding.explainerWriting}
           style={styles.art}
           contentFit="contain"
+          autoplay
+          accessibilityLabel="A hand writing in a notebook next to a cup of tea"
         />
       }
       title="Write it down. Feel it get lighter."

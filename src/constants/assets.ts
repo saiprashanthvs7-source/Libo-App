@@ -8,7 +8,8 @@ export const images = {
   onboarding: {
     splashPawHeart: require('@assets/images/onboarding/splash-paw-heart.png'),
     helloCatSitting: require('@assets/images/onboarding/hello-cat-sitting.png'),
-    explainerWallNotes: require('@assets/images/onboarding/explainer-wall-notes.png'),
+    /** Looping line-art animation: a hand writing in a notebook, steam rising from a mug. */
+    explainerWriting: require('@assets/images/onboarding/explainer-writing.webp'),
     explainerTornPapers: require('@assets/images/onboarding/explainer-torn-papers.png'),
   },
   cats: {
