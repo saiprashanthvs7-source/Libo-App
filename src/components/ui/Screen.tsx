@@ -7,7 +7,8 @@ import { colors, type ColorToken } from '@/theme';
 
 type Props = {
   children: ReactNode;
-  background?: ColorToken;
+  /** A colour token, or 'transparent' when the screen draws its own backdrop behind. */
+  background?: ColorToken | 'transparent';
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
   statusBar?: 'dark' | 'light';
@@ -22,7 +23,12 @@ export function Screen({
   statusBar = 'dark',
 }: Props) {
   return (
-    <View style={[styles.fill, { backgroundColor: colors[background] }]}>
+    <View
+      style={[
+        styles.fill,
+        { backgroundColor: background === 'transparent' ? 'transparent' : colors[background] },
+      ]}
+    >
       <StatusBar style={statusBar} />
       <SafeAreaView edges={edges} style={[styles.fill, style]}>
         {children}

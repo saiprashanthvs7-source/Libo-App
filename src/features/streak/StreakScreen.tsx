@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { AppText, Button, Icon, Screen } from '@/components/ui';
@@ -10,10 +10,13 @@ import { currentWeek, localDay } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { colors, PAGE_PADDING, radius } from '@/theme';
 
+import { CloudSky } from './CloudSky';
+import { FlyingCat } from './FlyingCat';
 import { useStreak } from './useStreak';
 
 /**
- * First open of the day: the streak, framed kindly. A missed day shows as a
+ * First open of the day: the streak, framed kindly. Libo flies across a pale sky on a
+ * sheet that catches the wind, with white clouds drifting past (she's carried along). A missed day shows as a
  * rest day, never as a broken streak. Moves on by itself after a few seconds.
  */
 export function StreakScreen() {
@@ -27,6 +30,8 @@ export function StreakScreen() {
   const thisWeek = week.filter((d) => litDays.includes(d.key)).length;
   const restUsed = rest === '1';
   const target = streak.current + (streak.todayLit ? 0 : 1);
+  const { width, height } = useWindowDimensions();
+  const catSize = Math.min(230, width * 0.56, height * 0.27);
 
   useEffect(() => {
     haptics.soft();
@@ -52,72 +57,78 @@ export function StreakScreen() {
       : `${thisWeek} ${thisWeek === 1 ? 'night' : 'nights'} on your wall this week. One line today keeps Day ${target} lit.`;
 
   return (
-    <Screen background="surface">
-      <Pressable
-        style={styles.fill}
-        onPress={() => router.replace('/home')}
-        accessibilityRole="button"
-        accessibilityLabel="Continue"
-      >
-        <View style={styles.center}>
-          <Animated.View entering={FadeIn.duration(400)} style={styles.pill}>
-            <AppText variant="eyebrow" color="inkSoft">
-              {eyebrow}
-            </AppText>
-          </Animated.View>
-          <Animated.View entering={ZoomIn.springify().damping(12).delay(150)}>
-            <AppText style={styles.number}>{String(streak.current)}</AppText>
-          </Animated.View>
-          <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.words}>
-            <AppText variant="titleBold" align="center">
-              {title}
-            </AppText>
-            <AppText variant="bodySmall" color="inkMuted" align="center">
-              {sub}
-            </AppText>
-          </Animated.View>
+    <View style={styles.fill}>
+      <CloudSky />
+      <Screen background="transparent">
+        <Pressable
+          style={styles.fill}
+          onPress={() => router.replace('/home')}
+          accessibilityRole="button"
+          accessibilityLabel="Continue"
+        >
+          <View style={styles.center}>
+            <Animated.View entering={FadeInDown.duration(700)}>
+              <FlyingCat size={catSize} />
+            </Animated.View>
+            <Animated.View entering={FadeIn.duration(400)} style={styles.pill}>
+              <AppText variant="eyebrow" color="inkSoft">
+                {eyebrow}
+              </AppText>
+            </Animated.View>
+            <Animated.View entering={ZoomIn.springify().damping(12).delay(150)}>
+              <AppText style={styles.number}>{String(streak.current)}</AppText>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(500).delay(300)} style={styles.words}>
+              <AppText variant="titleBold" align="center">
+                {title}
+              </AppText>
+              <AppText variant="bodySmall" color="inkMuted" align="center">
+                {sub}
+              </AppText>
+            </Animated.View>
 
-          <Animated.View entering={FadeIn.duration(500).delay(500)} style={styles.week}>
-            {week.map((d) => {
-              const lit = litDays.includes(d.key);
-              const isRest = restDays.includes(d.key);
-              const isToday = d.key === today;
-              return (
-                <View key={d.key} style={styles.day}>
-                  <View
-                    style={[
-                      styles.dot,
-                      lit && styles.dotLit,
-                      isRest && styles.dotRest,
-                      isToday && !lit && styles.dotToday,
-                    ]}
-                  >
-                    {lit ? <Icon name="check" size={16} color="white" strokeWidth={2.4} /> : null}
-                    {isRest ? <Icon name="moon" size={14} color="inkSoft" /> : null}
+            <Animated.View entering={FadeIn.duration(500).delay(500)} style={styles.week}>
+              {week.map((d) => {
+                const lit = litDays.includes(d.key);
+                const isRest = restDays.includes(d.key);
+                const isToday = d.key === today;
+                return (
+                  <View key={d.key} style={styles.day}>
+                    <View
+                      style={[
+                        styles.dot,
+                        lit && styles.dotLit,
+                        isRest && styles.dotRest,
+                        isToday && !lit && styles.dotToday,
+                      ]}
+                    >
+                      {lit ? <Icon name="check" size={16} color="white" strokeWidth={2.4} /> : null}
+                      {isRest ? <Icon name="moon" size={14} color="inkSoft" /> : null}
+                    </View>
+                    <AppText variant="caption" color={isToday ? 'ink' : 'inkQuiet'}>
+                      {d.label}
+                    </AppText>
                   </View>
-                  <AppText variant="caption" color={isToday ? 'ink' : 'inkQuiet'}>
-                    {d.label}
-                  </AppText>
-                </View>
-              );
-            })}
-          </Animated.View>
+                );
+              })}
+            </Animated.View>
 
-          <Animated.View entering={FadeIn.duration(500).delay(650)} style={styles.card}>
-            <AppText variant="label">{`Libo will knock at ${knock.label}`}</AppText>
-            <AppText variant="caption" color="inkQuiet">
-              Or write now. It takes a minute.
-            </AppText>
-          </Animated.View>
+            <Animated.View entering={FadeIn.duration(500).delay(650)} style={styles.card}>
+              <AppText variant="label">{`Libo will knock at ${knock.label}`}</AppText>
+              <AppText variant="caption" color="inkQuiet">
+                Or write now. It takes a minute.
+              </AppText>
+            </Animated.View>
+          </View>
+        </Pressable>
+        <View style={styles.footer}>
+          <AppText variant="caption" color="inkQuiet" align="center">
+            Moves on by itself · tap anywhere to skip
+          </AppText>
+          <Button label="Continue" onPress={() => router.replace('/home')} />
         </View>
-      </Pressable>
-      <View style={styles.footer}>
-        <AppText variant="caption" color="inkQuiet" align="center">
-          Moves on by itself · tap anywhere to skip
-        </AppText>
-        <Button label="Continue" onPress={() => router.replace('/home')} />
-      </View>
-    </Screen>
+      </Screen>
+    </View>
   );
 }
 
@@ -128,7 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: PAGE_PADDING,
-    gap: 16,
+    gap: 12,
   },
   pill: {
     paddingHorizontal: 12,
@@ -138,8 +149,8 @@ const styles = StyleSheet.create({
   },
   number: {
     fontFamily: 'BricolageGrotesque_700Bold',
-    fontSize: 96,
-    lineHeight: 104,
+    fontSize: 80,
+    lineHeight: 86,
     color: colors.ink,
   },
   words: { gap: 8, alignItems: 'center' },

@@ -5,3 +5,4 @@ assets/**/*.json
 src/features/rewards/model/pawVectors.ts
 src/features/onboarding/art/helloCat.ts
 src/features/onboarding/art/meTimeCat.ts
+src/features/streak/art/streakCat.ts
