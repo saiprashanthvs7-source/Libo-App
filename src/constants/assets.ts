@@ -77,7 +77,7 @@ export const sounds = {
   meTimeAmbient: require('@assets/sounds/ambience/onboarding-ambient.wav'),
 } as const;
 
-/** Seamless 14 s loops for Me time. */
+/** Me time sounds: seamless loops (nature) and slow pieces with soft fades (music). */
 export const ambience = {
   // music
   calmGarden: require('@assets/sounds/ambience/calm-garden.m4a'),
@@ -86,12 +86,42 @@ export const ambience = {
   guitarLullaby: require('@assets/sounds/ambience/guitar-lullaby.m4a'),
   nightLofi: require('@assets/sounds/ambience/night-lofi.m4a'),
   singingBowls: require('@assets/sounds/ambience/singing-bowls.m4a'),
-  // nature
+  harmony: require('@assets/sounds/ambience/harmony.m4a'),
+  musicBox: require('@assets/sounds/ambience/music-box.m4a'),
+  universe: require('@assets/sounds/ambience/universe.m4a'),
+  templeBells: require('@assets/sounds/ambience/temple-bells.m4a'),
+  windChimes: require('@assets/sounds/ambience/wind-chimes.m4a'),
+  // water
   gentleStream: require('@assets/sounds/ambience/gentle-stream.m4a'),
+  ocean: require('@assets/sounds/ambience/ocean.m4a'),
+  lake: require('@assets/sounds/ambience/lake.m4a'),
+  creek: require('@assets/sounds/ambience/creek.m4a'),
+  babblingBrook: require('@assets/sounds/ambience/babbling-brook.m4a'),
+  gardenBrook: require('@assets/sounds/ambience/garden-brook.m4a'),
+  waterfall: require('@assets/sounds/ambience/waterfall.m4a'),
+  underwater: require('@assets/sounds/ambience/underwater.m4a'),
+  caveDrips: require('@assets/sounds/ambience/cave-drips.m4a'),
+  // rain
+  rain: require('@assets/sounds/ambience/rain.m4a'),
+  rainOnRoof: require('@assets/sounds/ambience/rain-on-roof.m4a'),
+  monsoon: require('@assets/sounds/ambience/monsoon.m4a'),
+  // nature
   forestMorning: require('@assets/sounds/ambience/forest-morning.m4a'),
   nightCrickets: require('@assets/sounds/ambience/night-crickets.m4a'),
-  // cosy
+  frogHealing: require('@assets/sounds/ambience/frog-pond.m4a'),
+  grassland: require('@assets/sounds/ambience/grassland.m4a'),
+  farm: require('@assets/sounds/ambience/farm.m4a'),
+  desert: require('@assets/sounds/ambience/desert.m4a'),
+  bambooGrove: require('@assets/sounds/ambience/bamboo-grove.m4a'),
+  jungleDawn: require('@assets/sounds/ambience/jungle-dawn.m4a'),
+  mountainWind: require('@assets/sounds/ambience/mountain-wind.m4a'),
+  blizzard: require('@assets/sounds/ambience/blizzard.m4a'),
+  // cosy and travel
   catPurr: require('@assets/sounds/ambience/cat-purr.m4a'),
+  cabinInWoods: require('@assets/sounds/ambience/cabin.m4a'),
+  campfire: require('@assets/sounds/ambience/campfire.m4a'),
+  nightTrain: require('@assets/sounds/ambience/night-train.m4a'),
+  sailboat: require('@assets/sounds/ambience/sailboat.m4a'),
 } as const;
 
 export type LottieName = keyof typeof lottie;

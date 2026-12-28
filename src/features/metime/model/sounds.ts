@@ -1,6 +1,6 @@
 import type { AmbienceName } from '@/constants/assets';
 
-export type SoundCategory = 'music' | 'nature' | 'cosy' | 'quiet';
+export type SoundCategory = 'music' | 'water' | 'rain' | 'nature' | 'cosy' | 'quiet';
 
 export type MeTimeSound = {
   id: AmbienceName | 'silence';
@@ -11,26 +11,56 @@ export type MeTimeSound = {
 
 export const SOUND_CATEGORIES: { id: SoundCategory; label: string }[] = [
   { id: 'music', label: 'Soothing music' },
+  { id: 'water', label: 'Water' },
+  { id: 'rain', label: 'Rain' },
   { id: 'nature', label: 'Nature' },
-  { id: 'cosy', label: 'Cosy' },
+  { id: 'cosy', label: 'Cosy and travel' },
   { id: 'quiet', label: 'Quiet' },
 ];
 
 /**
- * Soft music and gentle nature, no harsh noise. Free: Calm garden, Soft piano,
- * Gentle stream and silence. The rest unlock with paws or Libo+, and anyone can play
- * a 20-second preview first.
+ * Soft music and gentle nature, no harsh noise (38 sounds plus silence). Free: Calm
+ * garden, Soft piano, Stream and silence. The rest unlock with paws or Libo+, and
+ * anyone can play a 20-second preview first.
  */
 export const ME_TIME_SOUNDS: MeTimeSound[] = [
   { id: 'calmGarden', label: 'Calm garden', free: true, category: 'music' },
   { id: 'softPiano', label: 'Soft piano', free: true, category: 'music' },
+  { id: 'harmony', label: 'Harmony', free: false, category: 'music' },
+  { id: 'musicBox', label: 'Music box', free: false, category: 'music' },
+  { id: 'universe', label: 'Universe', free: false, category: 'music' },
   { id: 'warmPads', label: 'Warm pads', free: false, category: 'music' },
   { id: 'guitarLullaby', label: 'Guitar lullaby', free: false, category: 'music' },
   { id: 'nightLofi', label: 'Night lo-fi', free: false, category: 'music' },
   { id: 'singingBowls', label: 'Singing bowls', free: false, category: 'music' },
-  { id: 'gentleStream', label: 'Gentle stream', free: true, category: 'nature' },
-  { id: 'forestMorning', label: 'Forest morning', free: false, category: 'nature' },
-  { id: 'nightCrickets', label: 'Night crickets', free: false, category: 'nature' },
+  { id: 'templeBells', label: 'Temple bells', free: false, category: 'music' },
+  { id: 'windChimes', label: 'Wind chimes', free: false, category: 'music' },
+  { id: 'gentleStream', label: 'Stream', free: true, category: 'water' },
+  { id: 'ocean', label: 'Ocean', free: false, category: 'water' },
+  { id: 'lake', label: 'Lake', free: false, category: 'water' },
+  { id: 'creek', label: 'Creek', free: false, category: 'water' },
+  { id: 'babblingBrook', label: 'Babbling brook', free: false, category: 'water' },
+  { id: 'gardenBrook', label: 'Brook in a garden', free: false, category: 'water' },
+  { id: 'waterfall', label: 'Waterfall', free: false, category: 'water' },
+  { id: 'underwater', label: 'Underwater', free: false, category: 'water' },
+  { id: 'caveDrips', label: 'Cave drips', free: false, category: 'water' },
+  { id: 'rain', label: 'Rain', free: false, category: 'rain' },
+  { id: 'rainOnRoof', label: 'Rain on the roof', free: false, category: 'rain' },
+  { id: 'monsoon', label: 'Monsoon verandah', free: false, category: 'rain' },
+  { id: 'forestMorning', label: 'Forest', free: false, category: 'nature' },
+  { id: 'nightCrickets', label: 'Night', free: false, category: 'nature' },
+  { id: 'frogHealing', label: 'Frog healing', free: false, category: 'nature' },
+  { id: 'grassland', label: 'Grassland', free: false, category: 'nature' },
+  { id: 'farm', label: 'Farm morning', free: false, category: 'nature' },
+  { id: 'desert', label: 'Desert dusk', free: false, category: 'nature' },
+  { id: 'bambooGrove', label: 'Bamboo grove', free: false, category: 'nature' },
+  { id: 'jungleDawn', label: 'Jungle dawn', free: false, category: 'nature' },
+  { id: 'mountainWind', label: 'Mountain wind', free: false, category: 'nature' },
+  { id: 'blizzard', label: 'Blizzard outside', free: false, category: 'nature' },
+  { id: 'cabinInWoods', label: 'Cabin in the woods', free: false, category: 'cosy' },
+  { id: 'campfire', label: 'Campfire', free: false, category: 'cosy' },
+  { id: 'nightTrain', label: 'Train travel', free: false, category: 'cosy' },
+  { id: 'sailboat', label: 'Sailboat', free: false, category: 'cosy' },
   { id: 'catPurr', label: 'Cat purr', free: false, category: 'cosy' },
   { id: 'silence', label: 'Silence', free: true, category: 'quiet' },
 ];

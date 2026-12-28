@@ -40,9 +40,12 @@ const lightStepFor = (n: number) => (n <= 6 ? 650 : n <= 15 ? 480 : 300);
 /** Past this many squares the rest light together, so the ending never drags. */
 const MAX_STEPPED = 20;
 
+/** Bright green for a minute that was hers (dark-mode system green, vivid on black). */
+const LIT = '#30D158';
+
 /**
- * A square that was hers. It starts as dim as the rest, then lights up with a soft
- * glow that keeps breathing.
+ * A square that was hers. It starts as dim as the rest, then lights up green with a
+ * soft green glow that keeps breathing.
  */
 const LitCell = memo(function LitCell({ active, delay }: { active: boolean; delay: number }) {
   const on = useSharedValue(0);
@@ -62,12 +65,12 @@ const LitCell = memo(function LitCell({ active, delay }: { active: boolean; dela
     );
   }, [active, delay, on, glow]);
   const cellStyle = useAnimatedStyle(() => ({
-    backgroundColor: on.value > 0.05 ? colors.white : colors.blackSoft,
+    backgroundColor: on.value > 0.05 ? LIT : colors.blackSoft,
     transform: [{ scale: on.value > 0.05 ? on.value : 1 }],
   }));
   const haloStyle = useAnimatedStyle(() => ({
-    opacity: on.value > 0.05 ? 0.18 + glow.value * 0.3 : 0,
-    transform: [{ scale: 1.3 + glow.value * 0.35 }],
+    opacity: on.value > 0.05 ? 0.16 + glow.value * 0.22 : 0,
+    transform: [{ scale: 1.12 + glow.value * 0.22 }],
   }));
   return (
     <View style={styles.cellSlot}>
@@ -163,7 +166,7 @@ export function MeTimeSummaryScreen() {
             TODAY
           </AppText>
           <AppText variant="hero" color="white" align="center">
-            {`${today} quiet ${today === 1 ? 'minute' : 'minutes'}.`}
+            {`${today} ${today === 1 ? 'minute' : 'minutes'}, all yours.`}
           </AppText>
         </Animated.View>
 
@@ -197,7 +200,7 @@ export function MeTimeSummaryScreen() {
 
         <Animated.View entering={FadeInDown.duration(500).delay(T.grid)} style={styles.grid}>
           <AppText variant="eyebrow" color="inkQuiet">
-            IN A DAY OF PINGS AND SCROLLS
+            TODAY, YOU CHOSE YOU
           </AppText>
           <View style={styles.cells}>
             {Array.from({ length: ROWS }, (_, r) => (
@@ -222,15 +225,15 @@ export function MeTimeSummaryScreen() {
             ))}
           </View>
           <AppText variant="caption" color="inkQuiet" align="center">
-            {'Every lit square is a minute you gave to yourself.'}
+            {'Each green square is a minute that belonged only to you.'}
           </AppText>
         </Animated.View>
 
         <Animated.View entering={FadeIn.duration(600).delay(lightsDone + 300)}>
           <AppText variant="label" color="white" align="center" style={styles.line}>
             {short
-              ? 'You stopped for you, even briefly. You deserved that.'
-              : 'You showed up for yourself today. You deserved every minute.'}
+              ? 'Even a little counts. Be proud of that.'
+              : 'You kept a promise to yourself today. Be proud of that.'}
           </AppText>
         </Animated.View>
       </ScrollView>
@@ -274,7 +277,7 @@ const styles = StyleSheet.create({
     width: 19,
     height: 19,
     borderRadius: 7,
-    backgroundColor: colors.white,
+    backgroundColor: LIT,
   },
   line: { marginTop: 4 },
   footer: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12, minHeight: 116 },

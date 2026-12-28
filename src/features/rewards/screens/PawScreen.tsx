@@ -36,7 +36,8 @@ const TITLE_SWEEP = 900;
  * Unlocked (Figma "Libo flow F", paw screen): words on top (eyebrow, the paw's name
  * popping in letter by letter, the identity line typing itself), the paw rising from
  * the bottom edge behind the gift card, cropped by it. Landing plays the unlock sound,
- * the high-five haptic and confetti. Collect hops the paw, chimes, and swaps the CTA for
+ * the high-five haptic and confetti, and a beat later the paw joins her collection by
+ * itself (she has already seen it, so no second tap): it hops and the CTA swaps for
  * the way back to wherever she started (wall, stories, journal, home).
  *
  * Locked: the same words on top, the paw greyed inside a progress ring, the gap and the
@@ -69,18 +70,30 @@ export function PawScreen() {
   const unlocked = isOwned || isPending || collected;
   const fresh = isPending || collected;
 
+  const collectedRef = useRef(false);
+  /** Puts the paw in her collection. Runs by itself once the paw lands (no extra tap). */
+  const doCollect = useCallback(() => {
+    if (!paw || collectedRef.current) return;
+    collectedRef.current = true;
+    collect(paw.id);
+    hero.current?.hop();
+    setCollected(true);
+    setNextPending(useRewardsStore.getState().pending[0] ?? null);
+  }, [paw, collect]);
+
   const onLanded = useCallback(() => {
     setLanded(true);
     if (!isPending) return;
     playUnlock();
     haptics.celebrate();
     setBurst((b) => b + 1);
-    // the new dot lights up on the progress row
+    // she has already seen it land, so it goes straight into the collection
     setTimeout(() => {
       playPop();
       haptics.select();
-    }, 700);
-  }, [isPending, playUnlock, playPop]);
+      doCollect();
+    }, 900);
+  }, [isPending, playUnlock, playPop, doCollect]);
 
   if (!paw) return null;
 
@@ -90,13 +103,10 @@ export function PawScreen() {
   const back = PAW_RETURN[origin];
 
   const onCollect = () => {
-    collect(paw.id);
     playChime();
     haptics.success();
-    hero.current?.hop();
     setBurst((b) => b + 1);
-    setCollected(true);
-    setNextPending(useRewardsStore.getState().pending[0] ?? null);
+    doCollect();
   };
 
   const onContinue = () => {

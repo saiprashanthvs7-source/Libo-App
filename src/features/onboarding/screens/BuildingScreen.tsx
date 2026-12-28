@@ -5,6 +5,7 @@ import Animated, {
   FadeIn,
   FadeInDown,
   useAnimatedProps,
+  ZoomIn,
   useSharedValue,
   withTiming,
   Easing,
@@ -42,8 +43,8 @@ type Phase = 'first' | 'ask' | 'adjust' | 'second';
 /**
  * "Building your wall" loader. The ring fills with a soft haptic beat and each
  * checklist row completes with a tick and a firmer haptic. Before the last two rows,
- * Libo pauses and asks "Is this right for you?" (a yes, or a quick tweak of topics and
- * minutes), so the wall feels made for her rather than generated.
+ * Libo pauses with a small centred card, "Looks right?", showing her topics and minutes
+ * as two pills (a yes, or a quick change), so the wall feels made for her rather than generated.
  */
 export function BuildingScreen() {
   const answers = useOnboardingStore(useShallow(selectAnswers));
@@ -202,18 +203,12 @@ function CheckIn({
   const minutes = answers.dailyMinutes ?? 5;
   return (
     <Animated.View entering={FadeIn.duration(250)} style={styles.scrim}>
-      <Animated.View entering={FadeInDown.duration(380)} style={styles.sheet}>
-        <AppText variant="eyebrow" color="inkQuiet">
-          QUICK CHECK
-        </AppText>
-        <AppText variant="heading">
-          {adjusting ? 'Tell me what fits better.' : 'Is this right for you?'}
+      <Animated.View entering={ZoomIn.duration(320).springify().damping(18)} style={styles.sheet}>
+        <AppText variant="heading" align="center" accessibilityRole="header">
+          {adjusting ? 'Change it' : 'Looks right?'}
         </AppText>
         {adjusting ? (
           <>
-            <AppText variant="caption" color="inkMuted">
-              What takes up space lately?
-            </AppText>
             <View style={styles.chips}>
               {TOPICS.filter((t) => t.id !== 'everything').map((t) => (
                 <Chip
@@ -224,9 +219,6 @@ function CheckIn({
                 />
               ))}
             </View>
-            <AppText variant="caption" color="inkMuted">
-              Minutes of Me time a day
-            </AppText>
             <View style={styles.chips}>
               {DAILY_MINUTES.map((m) => (
                 <Chip
@@ -237,21 +229,23 @@ function CheckIn({
                 />
               ))}
             </View>
-            <Button label="Build it like this" onPress={onYes} />
+            <Button label="Done" onPress={onYes} />
           </>
         ) : (
           <>
-            <AppText variant="bodySmall" color="inkMuted">
-              {`Stories and cards about ${topicPhrase(answers)}, and ${minutes} quiet minutes a day, just for you.`}
-            </AppText>
+            <View style={styles.pills}>
+              <View style={styles.pill}>
+                <AppText variant="label" align="center">
+                  {topicPhrase(answers).replace(/^./, (c) => c.toUpperCase())}
+                </AppText>
+              </View>
+              <View style={styles.pill}>
+                <AppText variant="label" align="center">{`${minutes} min a day`}</AppText>
+              </View>
+            </View>
             <View style={styles.row2}>
-              <Button
-                label="Not quite"
-                variant="secondary"
-                onPress={onAdjust}
-                style={styles.flex}
-              />
-              <Button label="Yes, perfect" onPress={onYes} style={styles.flex} />
+              <Button label="Change" variant="secondary" onPress={onAdjust} style={styles.flex} />
+              <Button label="Yes" onPress={onYes} style={styles.flex} />
             </View>
           </>
         )}
@@ -306,17 +300,32 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(17,17,17,0.28)',
-    justifyContent: 'flex-end',
-    padding: 12,
+    backgroundColor: 'rgba(17,17,17,0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 28,
   },
   sheet: {
+    width: '100%',
+    maxWidth: 320,
     backgroundColor: colors.white,
     borderRadius: radius.lg,
-    padding: 20,
-    gap: 12,
+    padding: 18,
+    gap: 14,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  pills: { gap: 8 },
+  pill: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
   row2: { flexDirection: 'row', gap: 10, marginTop: 4 },
   flex: { flex: 1 },
 });
