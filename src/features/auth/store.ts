@@ -9,6 +9,7 @@ import {
   signInWithApple,
   signInWithGoogle,
   signOutEverywhere,
+  completeEmailLink,
   verifyEmailCode,
   type AuthProvider,
   type Session,
@@ -22,6 +23,8 @@ type AuthState = {
   signIn: (provider: 'google' | 'apple') => Promise<Session | null>;
   sendCode: (email: string) => Promise<boolean>;
   verifyCode: (email: string, code: string) => Promise<Session | null>;
+  /** The email sign-in link opened the app. */
+  completeLink: (code: string) => Promise<Session | null>;
   clearError: () => void;
   signOut: () => Promise<void>;
 };
@@ -65,6 +68,15 @@ export const useAuthStore = create<AuthState>()(
             'email',
             () => verifyEmailCode(email, code),
             'That code didn’t match. Check the latest email and try again.',
+          );
+          if (session) set({ session });
+          return session;
+        },
+        completeLink: async (code) => {
+          const session = await run(
+            'email',
+            () => completeEmailLink(code),
+            'That sign-in link has expired. Ask for a new one.',
           );
           if (session) set({ session });
           return session;

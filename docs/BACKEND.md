@@ -29,8 +29,11 @@ Code: `src/lib/crypto/vault.ts` (tested in `src/features/backup/__tests__`),
 - Project **Libo** (`nizpsumgpdftaxtesvpi`, Mumbai) is created and the schema below is applied.
   Supabase's security check reports one expected note: signed-in users can call
   `delete_my_account()`. That is on purpose; it only ever deletes the caller's own account.
-- Still to do by hand: steps 4–7 (email code template, Google, redirect URLs, Apple) and
-  `.env.local` on each computer you develop on (step 3).
+- Done: redirect URL `libo://**` (step 6). Email sign-in works with Supabase's default
+  email, which sends a sign-in link that opens the app (`libo://auth-callback`).
+- Still to do by hand: Google (step 5, needs 2-Step Verification on the Google account
+  first), your own SMTP before launch (step 4), Apple (step 7), and `.env.local` on each
+  computer you develop on (step 3).
 - For store builds with EAS, add the same two values as EAS environment variables
   (`.env.local` is git-ignored, so EAS doesn't see it).
 
@@ -42,18 +45,18 @@ Code: `src/lib/crypto/vault.ts` (tested in `src/features/backup/__tests__`),
 3. **Keys for the app:** Project Settings → API. Copy the Project URL and the anon (or
    publishable) key into a new file `.env.local` (git-ignored), using `.env.example` as the
    template. Restart `npx expo start --clear` after changing it.
-4. **Email codes:** Authentication → Providers → Email: enabled. Authentication → Email
-   Templates → Magic Link: make the email show the code with `{{ .Token }}` (for example
-   "Your Libo code is {{ .Token }}"), so it sends a 6-digit code instead of a link.
-   Supabase's built-in email has very low sending limits and is meant for testing: before
-   launch, add your own SMTP (e.g. Resend) under Authentication → SMTP Settings.
+4. **Email:** works out of the box with a sign-in link. Supabase's built-in email has very
+   low sending limits (a few per hour) and is meant for testing. Before launch, add your own
+   SMTP (e.g. Resend) under Authentication → Emails → SMTP Settings. That also unlocks the
+   templates: add `{{ .Token }}` to "Magic link or OTP" and the app's "My email has a code
+   instead" option starts working too.
 5. **Google:**
    - Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID →
      *Web application*. Authorized redirect URI:
      `https://YOUR-PROJECT.supabase.co/auth/v1/callback`.
    - Supabase → Authentication → Providers → Google: paste the client ID and secret, enable.
-6. **Redirects back into the app:** Authentication → URL Configuration → Redirect URLs: add
-   `libo://**` and `exp+libo://**` (the second is for development builds).
+6. **Redirects back into the app:** Authentication → URL Configuration → Redirect URLs:
+   `libo://**` (done).
 7. **Apple (iPhone only, before an iOS release):** enable Sign in with Apple for the
    `app.libo.journal` App ID in the Apple Developer portal, then Supabase → Providers →
    Apple: add `app.libo.journal` as a client ID and enable.

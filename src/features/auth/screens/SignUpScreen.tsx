@@ -46,6 +46,7 @@ export function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  const [typeCode, setTypeCode] = useState(false);
   const [working, setWorking] = useState(false);
 
   const go = async (provider: AuthProvider) => {
@@ -141,10 +142,10 @@ export function SignUpScreen() {
         <AppText variant="heading">{codeSent ? 'Check your email' : 'Continue with email'}</AppText>
         <AppText variant="caption" color="inkQuiet" style={styles.sheetSub}>
           {codeSent
-            ? `We sent a 6-digit code to ${email.trim()}. It can take a minute.`
-            : 'We’ll email you a 6-digit code. No password to remember.'}
+            ? `We sent a sign-in link to ${email.trim()}. Open it on this phone and tap Sign in: Libo opens by itself. It can take a minute.`
+            : 'We’ll email you a sign-in link. No password to remember.'}
         </AppText>
-        {codeSent ? (
+        {codeSent && !typeCode ? null : codeSent ? (
           <TextInput
             key="code"
             value={code}
@@ -182,7 +183,23 @@ export function SignUpScreen() {
           </AppText>
         ) : null}
         <View style={styles.sheetButtons}>
-          {codeSent ? (
+          {codeSent && !typeCode ? (
+            <>
+              <Button
+                label="My email has a code instead"
+                variant="secondary"
+                onPress={() => setTypeCode(true)}
+              />
+              <Button
+                label="Use a different email"
+                variant="ghost"
+                onPress={() => {
+                  setCodeSent(false);
+                  clearError();
+                }}
+              />
+            </>
+          ) : codeSent ? (
             <>
               <Button
                 label="Verify"
@@ -195,6 +212,7 @@ export function SignUpScreen() {
                 variant="ghost"
                 onPress={() => {
                   setCodeSent(false);
+                  setTypeCode(false);
                   setCode('');
                   clearError();
                 }}

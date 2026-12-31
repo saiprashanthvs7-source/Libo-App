@@ -25,6 +25,12 @@ export class AuthCancelled extends Error {
 
 WebBrowser.maybeCompleteAuthSession();
 
+/** True while the Google sheet is open, so the callback route leaves its code alone. */
+let browserSignInOpen = false;
+export const isBrowserSignInOpen = () => browserSignInOpen;
+
+const callbackUrl = () => Linking.createURL('auth-callback');
+
 function localSession(provider: AuthProvider, email?: string): Session {
   return {
     userId: `local-${Date.now().toString(36)}`,
@@ -54,13 +60,19 @@ export async function signInWithGoogle(): Promise<Session> {
     await new Promise((r) => setTimeout(r, 600));
     return localSession('google');
   }
-  const redirectTo = Linking.createURL('auth-callback');
+  const redirectTo = callbackUrl();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo, skipBrowserRedirect: true },
   });
   if (error || !data.url) throw error ?? new Error('no-url');
-  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  browserSignInOpen = true;
+  let result: WebBrowser.WebBrowserAuthSessionResult;
+  try {
+    result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  } finally {
+    browserSignInOpen = false;
+  }
   if (result.type !== 'success') throw new AuthCancelled();
   const code = new URL(result.url).searchParams.get('code');
   if (!code) throw new Error('no-code');
@@ -92,17 +104,28 @@ export async function signInWithApple(): Promise<Session> {
   return toSession(data.user, 'apple');
 }
 
-/** Step 1 of email sign-in: Supabase emails a 6-digit code (no password, no magic link). */
+/**
+ * Step 1 of email sign-in. Supabase emails a sign-in link (and a 6-digit code once the
+ * email template includes it). Tapping the link opens `libo://auth-callback?code=…`.
+ */
 export async function sendEmailCode(email: string): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, emailRedirectTo: callbackUrl() },
   });
   if (error) throw error;
 }
 
-/** Step 2: check the code she typed. */
+/** Step 2 (link): the email link came back to the app with a one-time code. */
+export async function completeEmailLink(code: string): Promise<Session> {
+  if (!supabase) throw new Error('offline');
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error || !data.user) throw error ?? new Error('no-user');
+  return toSession(data.user, 'email');
+}
+
+/** Step 2 (code): check the code she typed. */
 export async function verifyEmailCode(email: string, code: string): Promise<Session> {
   if (!supabase) return localSession('email', email);
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
