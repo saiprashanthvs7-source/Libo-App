@@ -1,5 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 
+import { useAutoBackup } from '@/features/backup/useAutoBackup';
 import { useOnboardingStore } from '@/features/onboarding/store';
 import { colors } from '@/theme';
 
@@ -7,6 +8,7 @@ const dark = { contentStyle: { backgroundColor: colors.black } };
 
 export default function AppLayout() {
   const done = useOnboardingStore((s) => s.completedAt != null);
+  useAutoBackup();
   if (!done) return <Redirect href="/welcome" />;
   return (
     <Stack

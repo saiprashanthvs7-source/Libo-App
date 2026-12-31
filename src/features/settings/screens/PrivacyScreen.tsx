@@ -7,8 +7,8 @@ import { colors, PAGE_PADDING, radius } from '@/theme';
 const POINTS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'lock',
-    title: 'Your notes stay on this phone',
-    body: 'Notes, moods and Libo’s replies are stored on your device. Nobody at Libo reads them.',
+    title: 'Locked before they leave your phone',
+    body: 'Notes, moods and Libo’s replies live on your device. Your backup is encrypted with your own key first, so nobody at Libo can read it.',
   },
   {
     icon: 'chat',
@@ -23,7 +23,7 @@ const POINTS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'trash',
     title: 'You can leave anytime',
-    body: 'Export your notes or delete everything from Settings. Deleting is permanent.',
+    body: 'Export your notes, or delete your account, backup and everything else from Settings. Deleting is permanent.',
   },
   {
     icon: 'heart',

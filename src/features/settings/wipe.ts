@@ -1,7 +1,10 @@
 import { router } from 'expo-router';
 
 import { useAppSessionStore } from '@/features/app/store';
+import { deleteServerAccount } from '@/features/auth/services/authService';
 import { useAuthStore } from '@/features/auth/store';
+import { forgetKeys } from '@/features/backup/service';
+import { useBackupStore } from '@/features/backup/store';
 import { useJournalStore } from '@/features/journal/store';
 import { useMeTimeStore } from '@/features/metime/store';
 import { useOnboardingStore } from '@/features/onboarding/store';
@@ -13,10 +16,14 @@ import { kv } from '@/lib/storage';
 import { useSettingsStore } from './store';
 
 /**
- * Delete everything Libo keeps on this phone and start again from onboarding.
- * Phase 3 also deletes the server account (required by both app stores).
+ * Delete everything: the server account with its encrypted backup (required by both
+ * app stores), the keys in the keychain, and everything Libo keeps on this phone.
+ * Throws if the server account couldn't be deleted, so nothing local is lost silently.
  */
 export async function wipeAllData() {
+  const session = useAuthStore.getState().session;
+  if (session && !session.local) await deleteServerAccount();
+  if (session) await forgetKeys(session.userId);
   await cancelKnock();
   for (const key of [
     'libo.journal',
@@ -27,6 +34,7 @@ export async function wipeAllData() {
     'libo.stories',
     'libo.settings',
     'libo.app',
+    'libo.backup',
   ]) {
     kv.remove(key);
   }
@@ -51,6 +59,7 @@ export async function wipeAllData() {
     haptics: true,
   });
   useAppSessionStore.setState({ streakSeenDay: null, lastActiveAt: null });
+  useBackupStore.getState().reset();
   useAuthStore.setState({ session: null });
   useOnboardingStore.getState().reset();
   router.dismissAll();
@@ -58,8 +67,8 @@ export async function wipeAllData() {
 }
 
 /** Sign out keeps notes on this phone but returns to the sign-in step. */
-export function signOutKeepData() {
-  useAuthStore.getState().signOut();
+export async function signOutKeepData() {
+  await useAuthStore.getState().signOut();
   router.dismissAll();
   router.replace('/sign-up');
 }

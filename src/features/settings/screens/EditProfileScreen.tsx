@@ -14,8 +14,7 @@ export function EditProfileScreen() {
   const session = useAuthStore((s) => s.session);
   const [value, setValue] = useState(name);
   const provider = session
-    ? (({ google: 'Google', facebook: 'Facebook', email: 'Email' } as const)[session.provider] ??
-      null)
+    ? (({ google: 'Google', apple: 'Apple', email: 'Email' } as const)[session.provider] ?? null)
     : null;
 
   return (

@@ -141,3 +141,7 @@ New native modules in this phase: `expo-notifications` (daily knock) and `expo-k
 - **Me time sounds**: soothing music made with Magnific (Lyria) and gentle nature (ElevenLabs), grouped as Soothing music, Nature, Cosy and Quiet. Rain, ocean hush, brown noise and kettle are gone. Locked sounds play a 20-second preview, then offer Libo+.
 - **Stories**: 12 new reads in two collections, *Old wisdom, new days* (Plato, Seneca, Epictetus, Aristotle, Nietzsche, Jung) and *Famous experiments* (marshmallow test, peak-end rule, London taxi drivers, wandering mind, walking, learned hope), with Magnific covers in the Libo style.
 - **Paws: 30 on a gentle ladder** in four tiers (first steps, first week, a habit forming, the devoted). 18 new paws drawn with Magnific in the same sticker style and traced to vectors (`scripts/vectorize_paw.py`, then `scripts/paw_svg.py`).
+
+### Accounts and encrypted backup
+
+Sign-in (Google, Apple on iPhone, emailed 6-digit code) and an end-to-end encrypted backup of the wall run on Supabase. Notes are sealed on the phone with a key only the user's recovery code can unlock. Until `.env.local` has the Supabase keys, the app keeps working fully on the phone. Setup steps, the database schema and how the encryption works: [docs/BACKEND.md](docs/BACKEND.md).

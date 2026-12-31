@@ -84,9 +84,7 @@ export function SoundSheet({
                       </AppText>
                       {!open && (
                         <AppText variant="caption" color={on ? 'inkMuted' : 'inkQuiet'}>
-                          {previewing === s.id
-                            ? 'Previewing'
-                            : `${PREVIEW_SECONDS}s preview`}
+                          {previewing === s.id ? 'Previewing' : `${PREVIEW_SECONDS}s preview`}
                         </AppText>
                       )}
                     </View>

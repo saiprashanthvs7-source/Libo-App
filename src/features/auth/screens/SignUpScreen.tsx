@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { AppText, Button, CatLottie, Icon, Screen, type IconName } from '@/components/ui';
+import { AppText, Button, CatLottie, Icon, Screen, Sheet, type IconName } from '@/components/ui';
+import { continueAfterSignIn } from '@/features/backup/flow';
 import { TopBar } from '@/features/onboarding/components/TopBar';
 import { useOnboardingStore } from '@/features/onboarding/store';
-import { haptics } from '@/lib/haptics';
-import { colors, PAGE_PADDING, radius } from '@/theme';
+import { colors, fonts, PAGE_PADDING, radius } from '@/theme';
 
-import type { AuthProvider } from '../services/authService';
+import { appleAvailable, type AuthProvider } from '../services/authService';
 import { useAuthStore } from '../store';
 
 const PROMISES: { icon: IconName; title: string; body: string }[] = [
@@ -24,27 +25,53 @@ const PROMISES: { icon: IconName; title: string; body: string }[] = [
 
 const PROVIDERS: { id: AuthProvider; label: string; icon: IconName }[] = [
   { id: 'google', label: 'Continue with Google', icon: 'google' },
-  { id: 'facebook', label: 'Continue with Facebook', icon: 'facebook' },
+  ...(appleAvailable
+    ? [{ id: 'apple' as const, label: 'Continue with Apple', icon: 'apple' as const }]
+    : []),
   { id: 'email', label: 'Continue with email', icon: 'mail' },
 ];
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
- * Last onboarding step: save the wall with Google, Facebook or email, then land on Home.
+ * Last onboarding step: save the wall with Google, Apple (iPhone) or an emailed code.
+ * Then a new account gets its recovery code, and a returning one restores its backup.
  * Libo hangs from the very top edge of the screen, above the back button.
  */
 export function SignUpScreen() {
   const name = useOnboardingStore((s) => s.name);
-  const complete = useOnboardingStore((s) => s.complete);
-  const { signIn, pending, error } = useAuthStore();
+  const { signIn, sendCode, verifyCode, pending, error, clearError } = useAuthStore();
   const insets = useSafeAreaInsets();
+  const [emailSheet, setEmailSheet] = useState(false);
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [working, setWorking] = useState(false);
 
   const go = async (provider: AuthProvider) => {
-    const ok = await signIn(provider);
-    if (!ok) return;
-    haptics.success();
-    complete();
-    router.dismissAll();
-    router.replace('/home');
+    if (provider === 'email') {
+      clearError();
+      setEmailSheet(true);
+      return;
+    }
+    const session = await signIn(provider);
+    if (!session) return;
+    setWorking(true);
+    await continueAfterSignIn();
+    setWorking(false);
+  };
+
+  const send = async () => {
+    if (await sendCode(email.trim())) setCodeSent(true);
+  };
+
+  const verify = async () => {
+    const session = await verifyCode(email.trim(), code.trim());
+    if (!session) return;
+    setEmailSheet(false);
+    setWorking(true);
+    await continueAfterSignIn();
+    setWorking(false);
   };
 
   return (
@@ -79,7 +106,7 @@ export function SignUpScreen() {
         ))}
       </Animated.View>
       <View style={styles.footer}>
-        {error ? (
+        {error && !emailSheet ? (
           <AppText
             variant="caption"
             color="heart"
@@ -94,9 +121,9 @@ export function SignUpScreen() {
             key={p.id}
             label={p.label}
             variant={i === 0 ? 'primary' : 'secondary'}
-            disabled={!!pending}
+            disabled={!!pending || working}
             icon={
-              pending === p.id ? (
+              pending === p.id || (working && i === 0) ? (
                 <ActivityIndicator color={i === 0 ? colors.white : colors.ink} />
               ) : (
                 <Icon name={p.icon} size={20} color={i === 0 ? 'white' : 'ink'} />
@@ -109,6 +136,80 @@ export function SignUpScreen() {
           By continuing you agree to the Terms and Privacy Policy.
         </AppText>
       </View>
+
+      <Sheet visible={emailSheet} onClose={() => setEmailSheet(false)}>
+        <AppText variant="heading">{codeSent ? 'Check your email' : 'Continue with email'}</AppText>
+        <AppText variant="caption" color="inkQuiet" style={styles.sheetSub}>
+          {codeSent
+            ? `We sent a 6-digit code to ${email.trim()}. It can take a minute.`
+            : 'We’ll email you a 6-digit code. No password to remember.'}
+        </AppText>
+        {codeSent ? (
+          <TextInput
+            key="code"
+            value={code}
+            onChangeText={(t) => setCode(t.replace(/[^0-9]/g, '').slice(0, 6))}
+            onSubmitEditing={verify}
+            placeholder="6-digit code"
+            placeholderTextColor={colors.inkQuiet}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            autoFocus
+            style={[styles.input, styles.codeInput]}
+            accessibilityLabel="Code from the email"
+          />
+        ) : (
+          <TextInput
+            key="email"
+            value={email}
+            onChangeText={setEmail}
+            onSubmitEditing={send}
+            placeholder="you@example.com"
+            placeholderTextColor={colors.inkQuiet}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            autoFocus
+            style={styles.input}
+            accessibilityLabel="Email address"
+          />
+        )}
+        {error ? (
+          <AppText variant="caption" color="heart" accessibilityLiveRegion="assertive">
+            {error}
+          </AppText>
+        ) : null}
+        <View style={styles.sheetButtons}>
+          {codeSent ? (
+            <>
+              <Button
+                label="Verify"
+                onPress={verify}
+                disabled={code.length !== 6 || pending === 'email'}
+                icon={pending === 'email' ? <ActivityIndicator color={colors.white} /> : undefined}
+              />
+              <Button
+                label="Use a different email"
+                variant="ghost"
+                onPress={() => {
+                  setCodeSent(false);
+                  setCode('');
+                  clearError();
+                }}
+              />
+            </>
+          ) : (
+            <Button
+              label="Send code"
+              onPress={send}
+              disabled={!EMAIL_RE.test(email.trim()) || pending === 'email'}
+              icon={pending === 'email' ? <ActivityIndicator color={colors.white} /> : undefined}
+            />
+          )}
+        </View>
+      </Sheet>
     </Screen>
   );
 }
@@ -135,6 +236,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowText: { flex: 1, gap: 1 },
+  sheetSub: { marginTop: 6, marginBottom: 14 },
+  sheetButtons: { gap: 8, marginTop: 12 },
+  input: {
+    height: 56,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingHorizontal: 16,
+    fontFamily: fonts.bodySemi,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  codeInput: { fontSize: 22, letterSpacing: 6, textAlign: 'center' },
   footer: {
     flex: 1,
     justifyContent: 'flex-end',

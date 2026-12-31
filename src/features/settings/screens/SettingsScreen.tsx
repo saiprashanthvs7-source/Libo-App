@@ -1,8 +1,12 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Chip, Header, ListRow, Screen, Sheet } from '@/components/ui';
+import { useAuthStore } from '@/features/auth/store';
+import { continueAfterSignIn } from '@/features/backup/flow';
+import { backupNow, backupReady, getRecoveryCode } from '@/features/backup/service';
+import { useBackupStore } from '@/features/backup/store';
 import { useKnockTime } from '@/features/home/hooks/useKnockTime';
 import { useJournalStore } from '@/features/journal/store';
 import { moodLabel } from '@/features/journal/model/mood';
@@ -12,6 +16,7 @@ import { useMeTimeStore } from '@/features/metime/store';
 import { SoundSheet } from '@/features/metime/components/SoundSheet';
 import { useOnboardingStore } from '@/features/onboarding/store';
 import { clock, shortDate } from '@/lib/date';
+import { isBackendConfigured } from '@/lib/supabase';
 import { setHapticsEnabled } from '@/lib/haptics';
 import { cancelKnock, requestPermission, scheduleKnock } from '@/lib/notifications';
 import { colors, PAGE_PADDING, radius } from '@/theme';
@@ -38,6 +43,58 @@ export function SettingsScreen() {
   const [timeSheet, setTimeSheet] = useState(false);
   const [soundSheet, setSoundSheet] = useState(false);
   const [deleteSheet, setDeleteSheet] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const session = useAuthStore((x) => x.session);
+  const backup = useBackupStore();
+  const [ready, setReady] = useState(false);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [code, setCode] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      backupReady().then(setReady);
+    }, []),
+  );
+
+  const realAccount = isBackendConfigured && session != null && !session.local;
+  const lastBackup = backup.lastBackupAt
+    ? (() => {
+        const d = new Date(backup.lastBackupAt);
+        return `${shortDate(d)}, ${clock(d.getHours(), d.getMinutes())}`;
+      })()
+    : 'Not yet';
+
+  const onBackup = async () => {
+    if (!ready) {
+      await continueAfterSignIn(true);
+      return;
+    }
+    setBackupMsg(null);
+    try {
+      const r = await backupNow();
+      setBackupMsg(r === 'done' ? 'Backed up. Only you can open it.' : null);
+    } catch {
+      setBackupMsg('Couldn’t back up right now. Check your connection.');
+    }
+  };
+
+  const showCode = async () => setCode((await getRecoveryCode()) ?? '');
+
+  const deleteAll = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await wipeAllData();
+      setDeleteSheet(false);
+    } catch {
+      setDeleteError(
+        'Couldn’t reach the server to delete your account. Check your connection and try again.',
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const setKnocks = async (on: boolean) => {
     if (on) {
@@ -138,6 +195,58 @@ export function SettingsScreen() {
           />
         </Group>
 
+        <Group title="ACCOUNT AND BACKUP">
+          <ListRow
+            icon="user"
+            label="Signed in"
+            detail={
+              realAccount
+                ? (session?.email ?? (session?.provider === 'apple' ? 'Apple' : 'Google'))
+                : 'On this phone only'
+            }
+          />
+          {realAccount ? (
+            <>
+              <ListRow
+                icon="lock"
+                label={ready ? 'Encrypted backup' : 'Turn on encrypted backup'}
+                detail={backup.busy ? 'Backing up…' : ready ? lastBackup : 'Off'}
+                right={backup.busy ? <ActivityIndicator color={colors.ink} /> : undefined}
+                onPress={onBackup}
+              />
+              {ready ? (
+                <>
+                  <ListRow
+                    icon="clock"
+                    label="Back up by itself"
+                    value={backup.auto}
+                    onToggle={backup.setAuto}
+                  />
+                  <ListRow
+                    icon="shield"
+                    label="Recovery code"
+                    detail="Show"
+                    onPress={showCode}
+                    divider={false}
+                  />
+                </>
+              ) : null}
+            </>
+          ) : (
+            <ListRow
+              icon="lock"
+              label="Encrypted backup"
+              detail={isBackendConfigured ? 'Sign in to turn on' : 'Coming soon'}
+              divider={false}
+            />
+          )}
+        </Group>
+        {backupMsg ? (
+          <AppText variant="caption" color="inkQuiet" style={styles.note}>
+            {backupMsg}
+          </AppText>
+        ) : null}
+
         <Group title="YOUR DATA">
           <ListRow
             icon="share"
@@ -192,18 +301,46 @@ export function SettingsScreen() {
         }}
       />
 
+      <Sheet visible={code != null} onClose={() => setCode(null)}>
+        <AppText variant="heading">Your recovery code</AppText>
+        <AppText variant="caption" color="inkQuiet" style={styles.sheetSub}>
+          The only key to your encrypted backup. You’ll need it to bring your wall to a new phone.
+          Keep it private.
+        </AppText>
+        <View style={styles.codeCard}>
+          <AppText variant="heading" selectable align="center">
+            {code || 'Not on this phone'}
+          </AppText>
+        </View>
+        <Button
+          label="Save or share it"
+          variant="secondary"
+          disabled={!code}
+          onPress={() =>
+            Share.share({ message: `My Libo recovery code (keep it private):\n${code}` }).catch(
+              () => {},
+            )
+          }
+        />
+        <Button label="Done" variant="ghost" onPress={() => setCode(null)} />
+      </Sheet>
+
       <Sheet visible={deleteSheet} onClose={() => setDeleteSheet(false)}>
         <AppText variant="heading">Delete everything?</AppText>
         <AppText variant="bodySmall" color="inkMuted" style={styles.sheetSub}>
-          All notes, Libo’s replies, paws, streaks and Me time history will be erased from this
-          phone. This can’t be undone.
+          Your account, your encrypted backup and everything on this phone (notes, Libo’s replies,
+          paws, streaks and Me time history) will be erased. This can’t be undone.
         </AppText>
+        {deleteError ? (
+          <AppText variant="caption" color="heart" style={styles.sheetSub}>
+            {deleteError}
+          </AppText>
+        ) : null}
         <Button
           label="Delete everything"
-          onPress={() => {
-            setDeleteSheet(false);
-            wipeAllData();
-          }}
+          onPress={deleteAll}
+          disabled={deleting}
+          icon={deleting ? <ActivityIndicator color={colors.white} /> : undefined}
         />
         <Button label="Keep my wall" variant="ghost" onPress={() => setDeleteSheet(false)} />
       </Sheet>
@@ -229,5 +366,13 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: 16 },
   chips: { flexDirection: 'row', gap: 6 },
   sheetSub: { marginTop: 6, marginBottom: 18 },
+  note: { paddingHorizontal: PAGE_PADDING + 4, marginTop: -8, marginBottom: 12 },
+  codeCard: {
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
   times: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

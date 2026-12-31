@@ -188,8 +188,20 @@ export const HelloCat = memo(function HelloCat({ width }: { width: number }) {
       <Layer viewBox={vb} style={shut}>
         <Path d={eyeL.d} fill={body.fill} />
         <Path d={eyeR.d} fill={body.fill} />
-        <Path d={HELLO_SHUT_L} stroke={eyeL.fill} fill="none" strokeWidth={5} strokeLinecap="round" />
-        <Path d={HELLO_SHUT_R} stroke={eyeR.fill} fill="none" strokeWidth={5} strokeLinecap="round" />
+        <Path
+          d={HELLO_SHUT_L}
+          stroke={eyeL.fill}
+          fill="none"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+        <Path
+          d={HELLO_SHUT_R}
+          stroke={eyeR.fill}
+          fill="none"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
       </Layer>
       <Layer viewBox={vb} style={wave}>
         {paths.filter((_, i) => i >= 10 && i <= 12).map((p, i) => draw(p, i))}

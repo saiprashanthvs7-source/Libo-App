@@ -137,14 +137,14 @@ export function ProfileScreen() {
           <ListRow icon="logout" label="Log out" onPress={() => setLogout(true)} divider={false} />
         </View>
         <AppText variant="caption" color="inkQuiet" align="center">
-          Libo 1.0 · Your notes stay on this phone
+          Libo 1.0 · Your notes are encrypted on your phone
         </AppText>
       </ScrollView>
 
       <Sheet visible={logout} onClose={() => setLogout(false)}>
         <AppText variant="heading">Log out of Libo?</AppText>
         <AppText variant="bodySmall" color="inkMuted" style={styles.sheetText}>
-          Your notes stay on this phone. Sign in again to see your wall.
+          Your notes stay on this phone, and your encrypted backup stays safe. Sign in again to see your wall.
         </AppText>
         <Button
           label="Log out"
