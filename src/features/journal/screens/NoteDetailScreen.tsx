@@ -14,7 +14,7 @@ import Animated, {
 import { AppText, Button, Header, Icon, IconButton, ListRow, Screen, Sheet } from '@/components/ui';
 import { checkPaws } from '@/features/rewards/progress';
 import { StoryShape } from '@/features/stories/components/StoryShape';
-import { STORY_BY_ID } from '@/features/stories/model/catalog';
+import { replyStory } from '@/features/stories/model/resolve';
 import { clock, shortDate } from '@/lib/date';
 import { haptics } from '@/lib/haptics';
 import { useSoundEffect } from '@/lib/sound';
@@ -71,7 +71,7 @@ export function NoteDetailScreen() {
     );
   }
 
-  const story = reply ? STORY_BY_ID[reply.storyId] : undefined;
+  const story = replyStory(reply);
   const d = new Date(note.createdAt);
 
   const finishLetGo = () => {

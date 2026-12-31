@@ -4,6 +4,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { localDay } from '@/lib/date';
 import { zustandStorage } from '@/lib/storage';
 
+import type { Story } from '@/features/stories/model/catalog';
+
 import type { Mood } from './model/mood';
 
 export type Note = {
@@ -20,7 +22,16 @@ export type Note = {
   flagged?: boolean;
 };
 
-export type LiboReply = { noteId: string; text: string; storyId: string };
+export type LiboReply = {
+  noteId: string;
+  text: string;
+  /** A library story matched to the note (always set, also the offline fallback). */
+  storyId: string;
+  /** A short story Libo wrote for this note (personal replies only). */
+  personal?: Story;
+  /** 'ai' when written for this note, 'offline' for Libo's built-in replies. */
+  source?: 'ai' | 'offline';
+};
 
 /** A mood logged on its own (no note). It still lights the day. */
 export type MoodLog = { mood: Mood; at: string; localDay: string };
@@ -58,6 +69,8 @@ type JournalState = {
   addMoodAfter: (id: string, mood: Mood) => void;
   logMood: (mood: Mood) => void;
   saveReply: (reply: LiboReply) => void;
+  /** Marks a note for the support screen after it was saved (e.g. the server's safety check). */
+  flagNote: (id: string) => void;
   addRestDay: (day: string) => void;
 };
 
@@ -165,6 +178,12 @@ export const useJournalStore = create<JournalState>()(
       saveReply: (reply) =>
         set((s) => ({
           replies: [reply, ...s.replies.filter((r) => r.noteId !== reply.noteId)],
+        })),
+
+      flagNote: (id) =>
+        set((s) => ({
+          notes: s.notes.map((n) => (n.id === id ? { ...n, flagged: true } : n)),
+          replies: s.replies.filter((r) => r.noteId !== id),
         })),
 
       addRestDay: (day) => set((s) => ({ restDays: light(s.restDays, day) })),

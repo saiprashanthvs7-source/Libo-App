@@ -7,7 +7,7 @@ module.exports = defineConfig([
   expoConfig,
   prettier,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*'],
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'supabase/functions/*'],
   },
   {
     rules: {

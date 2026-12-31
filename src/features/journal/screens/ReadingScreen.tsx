@@ -47,17 +47,32 @@ export function ReadingScreen() {
       return;
     }
     let alive = true;
-    const { replies, saveReply } = useJournalStore.getState();
+    const { replies, notes, saveReply, flagNote } = useJournalStore.getState();
     const aiReplies = useSettingsStore.getState().aiReplies;
     const recent = replies.slice(0, 6).map((r) => r.storyId);
+    const recentTexts = replies.slice(0, 6).map((r) => r.text);
+    const recentMoods = notes
+      .filter((n) => n.id !== note.id && n.mood)
+      .slice(0, 5)
+      .map((n) => n.mood!);
     const minWait = new Promise((r) => setTimeout(r, MIN_WAIT_MS));
-    Promise.all([generateLiboReply(note, answers, { recentStoryIds: recent }), minWait])
+    Promise.all([
+      generateLiboReply(note, answers, { recentStoryIds: recent, recentTexts, recentMoods }),
+      minWait,
+    ])
       .then(([reply]) => {
         if (!alive) return;
+        if (reply.safety) {
+          flagNote(note.id);
+          router.replace(flow.support);
+          return;
+        }
         saveReply({
           noteId: note.id,
           text: aiReplies ? reply.text : 'Saved to your wall. Only you and me can read it.',
           storyId: reply.story.id,
+          personal: aiReplies ? reply.personal : undefined,
+          source: reply.source,
         });
         router.replace({ pathname: flow.reply as never, params: { id: note.id } });
       })

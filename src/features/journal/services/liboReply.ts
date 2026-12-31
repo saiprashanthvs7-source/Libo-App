@@ -1,49 +1,61 @@
 import type { OnboardingAnswers } from '@/features/onboarding/model/types';
 import type { Story } from '@/features/stories/model/catalog';
+import { toPersonalStory } from '@/features/stories/model/personal';
 import { pickStoryForNote } from '@/features/stories/services/pickStories';
 
 import type { Mood } from '../model/mood';
+import { offlineReply } from '../model/offlineReplies';
 import type { Note } from '../store';
 
-const OPENERS: Record<Mood, string> = {
-  calm: 'There’s a steadiness in how you wrote this.',
-  good: 'It’s good to see a lighter day on your wall.',
-  low: 'Low days count too. You still showed up.',
-  anxious: 'That’s a lot to carry, and naming it is the hard part.',
-  angry: 'Anger usually means something mattered. That’s fair.',
-  tired: 'Tired is a real feeling, not a weakness.',
+import { requestAiReply, type AiSkip } from './aiReply';
+
+export type GeneratedReply = {
+  text: string;
+  /** Library story matched to the note (always there). */
+  story: Story;
+  /** Story Libo wrote for this note, when the reply is personal. */
+  personal?: Story;
+  source: 'ai' | 'offline';
+  /** The server's safety check asked for the support screen instead of a reply. */
+  safety: boolean;
+  /** Why the reply is offline, if it is. */
+  skip?: AiSkip;
 };
 
-const CLOSERS = [
-  'You put it into words. That already makes it a little lighter.',
-  'One line was enough. The rest can wait until tomorrow.',
-  'I’ll keep this safe on your wall. Only you and me.',
-];
-
 /**
- * Phase 1: Libo's reply is written on the device from the mood and the note,
- * so onboarding works offline and costs nothing. Phase 2 swaps this for the
- * `libo-reply` Edge Function (safety check → LLM → story match) with the same signature.
+ * Libo's reply for a note. When personal replies are on and the user is signed in,
+ * the libo-reply Edge Function writes a reply and a short story for this exact note.
+ * Otherwise (offline, turned off, daily limit, any error) Libo answers from its
+ * built-in replies, so it's never silent.
  */
 export async function generateLiboReply(
   note: Note,
   answers: OnboardingAnswers,
-  opts: { recentStoryIds?: string[] } = {},
-): Promise<{ text: string; story: Story }> {
+  opts: { recentStoryIds?: string[]; recentTexts?: string[]; recentMoods?: Mood[] } = {},
+): Promise<GeneratedReply> {
   const mood = note.mood ?? 'calm';
-  const firstLine = note.title || note.body.split(/[.!?\n]/)[0]?.trim() || '';
-  const echo =
-    firstLine.length > 3 && firstLine.length < 60
-      ? ` “${firstLine}” sounds like it’s sitting with you.`
-      : '';
-  const closer = CLOSERS[note.body.length % CLOSERS.length] ?? CLOSERS[0];
-  const text = `${OPENERS[mood]}${echo} ${closer}`;
-
   const story = pickStoryForNote(`${note.title} ${note.body}`, answers, {
     mood,
     recent: opts.recentStoryIds,
   });
-  // A short pause feels like Libo is reading; the real API will take a similar time.
-  await new Promise((r) => setTimeout(r, 1600));
-  return { text, story };
+
+  const ai = await requestAiReply({
+    title: note.title,
+    body: note.body,
+    mood: note.mood,
+    name: answers.name || undefined,
+    recentMoods: opts.recentMoods,
+  });
+  if (ai.ok) {
+    return {
+      text: ai.value.reply,
+      story,
+      personal: toPersonalStory(note.id, ai.value.story, new Date(note.createdAt)),
+      source: 'ai',
+      safety: ai.value.safety,
+    };
+  }
+
+  const text = offlineReply(note.mood, note.body.length + note.title.length, opts.recentTexts);
+  return { text, story, source: 'offline', safety: false, skip: ai.skip };
 }

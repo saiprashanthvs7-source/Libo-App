@@ -178,6 +178,19 @@ export function SettingsScreen() {
             value={s.aiReplies}
             onToggle={s.setAiReplies}
           />
+          {s.aiReplies ? (
+            <ListRow
+              icon="sparkle"
+              label="Personal replies"
+              detail={
+                realAccount
+                  ? 'Libo sends each note privately to its AI to write back and make you a story. Never stored.'
+                  : 'Sign in to turn on'
+              }
+              value={realAccount ? s.smartReplies === true : false}
+              onToggle={realAccount ? s.setSmartReplies : undefined}
+            />
+          ) : null}
           <ListRow
             icon="phone"
             label="Haptics"

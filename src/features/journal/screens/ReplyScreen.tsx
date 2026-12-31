@@ -8,9 +8,11 @@ import { celebratePaws } from '@/features/rewards/actions';
 import { useRewardsStore } from '@/features/rewards/store';
 import { StoryCard } from '@/features/stories/components/StoryCard';
 import { STORY_BY_ID } from '@/features/stories/model/catalog';
-import { PAGE_PADDING } from '@/theme';
+import { useSettingsStore } from '@/features/settings/store';
+import { colors, PAGE_PADDING, radius } from '@/theme';
 
 import { useComposeFlow } from '../flow';
+import { aiAvailable } from '../services/aiReply';
 import { useJournalStore } from '../store';
 
 /**
@@ -23,13 +25,22 @@ export function ReplyScreen() {
   const reply = useJournalStore((s) =>
     id ? s.replies.find((r) => r.noteId === id) : s.replies[0],
   );
-  const story = reply ? STORY_BY_ID[reply.storyId] : undefined;
+  const library = reply ? STORY_BY_ID[reply.storyId] : undefined;
+  /** Libo's own story for this note leads; the library pick sits beside it. */
+  const story = reply?.personal ?? library;
+  const extra = reply?.personal ? library : undefined;
   const [typed, setTyped] = useState(false);
+  const smart = useSettingsStore((x) => x.smartReplies);
+  const repliesOn = useSettingsStore((x) => x.aiReplies);
+  /** Asked once: after a built-in reply, when a personal one would be possible. */
+  const askSmart =
+    flow.inApp && repliesOn && smart === null && reply?.source === 'offline' && aiAvailable();
 
-  const leave = (to?: 'story') => {
+  const leave = (to?: 'story' | 'extra') => {
     const pending = useRewardsStore.getState().pending;
-    if (to === 'story' && story) {
-      router.replace(flow.inApp ? `/story/${story.id}` : `/first-story/${story.id}`);
+    const open = to === 'extra' ? extra : to === 'story' ? story : undefined;
+    if (open) {
+      router.replace(flow.inApp ? `/story/${open.id}` : `/first-story/${open.id}`);
       return;
     }
     if (flow.inApp && pending.length) {
@@ -59,9 +70,37 @@ export function ReplyScreen() {
         {typed && story && (
           <Animated.View entering={FadeIn.duration(500)} style={styles.story}>
             <AppText variant="eyebrow" color="inkQuiet">
-              {`A STORY FOR YOU · ${story.readMinutes} MIN`}
+              {reply?.personal
+                ? 'LIBO WROTE YOU A STORY · 1 MIN'
+                : `A STORY FOR YOU · ${story.readMinutes} MIN`}
             </AppText>
-            <StoryCard story={story} onPress={() => leave('story')} />
+            <View style={styles.cards}>
+              <StoryCard story={story} onPress={() => leave('story')} />
+              {extra ? <StoryCard story={extra} onPress={() => leave('extra')} /> : null}
+            </View>
+          </Animated.View>
+        )}
+        {typed && askSmart && (
+          <Animated.View entering={FadeIn.duration(500).delay(300)} style={styles.ask}>
+            <AppText variant="label">Want replies to what you actually wrote?</AppText>
+            <AppText variant="caption" color="inkSoft">
+              Libo can send each note privately to its AI to write back and make you a short
+              story. The note is used just for that reply and never stored. You can change this
+              in Settings.
+            </AppText>
+            <View style={styles.askRow}>
+              <Button
+                label="Yes, personal replies"
+                compact
+                onPress={() => useSettingsStore.getState().setSmartReplies(true)}
+              />
+              <Button
+                label="Keep it on my phone"
+                compact
+                variant="ghost"
+                onPress={() => useSettingsStore.getState().setSmartReplies(false)}
+              />
+            </View>
           </Animated.View>
         )}
       </ScrollView>
@@ -86,5 +125,15 @@ const styles = StyleSheet.create({
   top: { alignItems: 'center', marginTop: 12 },
   bubble: { paddingHorizontal: PAGE_PADDING, marginTop: 20, gap: 10 },
   story: { paddingHorizontal: PAGE_PADDING, marginTop: 28, gap: 10 },
+  cards: { flexDirection: 'row', gap: 12 },
+  ask: {
+    marginHorizontal: PAGE_PADDING,
+    marginTop: 24,
+    padding: 16,
+    gap: 8,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceMuted,
+  },
+  askRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   footer: { paddingHorizontal: PAGE_PADDING, paddingBottom: 12, gap: 4 },
 });

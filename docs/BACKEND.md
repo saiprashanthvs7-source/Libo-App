@@ -73,6 +73,42 @@ npx eas build --profile development --platform android
 Install the new APK, then `npx expo start --clear` as usual. After that, JavaScript changes
 load as before without rebuilding.
 
+## Personal replies (AI)
+
+After a note, Libo can write a reply and a short story for that exact note.
+
+**How it flows**
+
+1. The phone sends the note (title, text, mood, first name, last few moods) to the
+   `libo-reply` Edge Function. Only signed-in users can call it.
+2. The function claims one reply from today's allowance (`claim_ai_reply`: free 1 a day,
+   Libo+ 20 a day), asks Claude (`claude-haiku-5-5` by default), and returns
+   `{ safety, reply, story, remaining }`. It never stores or logs the note. If the AI call
+   fails, the reply is given back (`refund_ai_reply`).
+3. The phone shows the reply and the story card. Libo's story plays in the normal reader.
+   Both are saved with the note on the phone, so they're in the encrypted backup.
+4. If Claude's safety check fires, the app shows the support screen instead.
+
+**When Libo uses its built-in replies instead**: personal replies off or not chosen yet,
+not signed in (e.g. the first note in onboarding), no internet, today's allowance used,
+no API key on the server, or any error. The user always gets a reply.
+
+**Asking first**: personal replies start unset. After the first built-in reply while signed in,
+the reply screen asks once ("Yes, personal replies" / "Keep it on my phone"). Settings →
+Privacy → Personal replies changes it later.
+
+**To switch it on (you do this; the key is a secret)**
+
+1. console.anthropic.com → add credit (e.g. $5) → **API keys** → create a key.
+   Also set a monthly spend limit under Billing.
+2. Supabase → Edge Functions → **Secrets** → add `ANTHROPIC_API_KEY` with that key.
+   Optional: `LIBO_MODEL` to use another model.
+3. Nothing to rebuild: the next note from a signed-in user with personal replies on gets one.
+
+Files: `supabase/functions/libo-reply/index.ts`, `supabase/migrations/0002_ai_reply_usage.sql`,
+`src/features/journal/services/aiReply.ts`, `liboReply.ts`, `model/offlineReplies.ts`,
+`src/features/stories/model/personal.ts`.
+
 ## Later: Libo+ through RevenueCat
 
 `profiles.plus_active` is written only by the server. When RevenueCat is added, its webhook

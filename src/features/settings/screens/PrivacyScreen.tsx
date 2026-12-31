@@ -13,7 +13,7 @@ const POINTS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'chat',
     title: 'Libo’s replies',
-    body: 'Right now Libo writes its replies on your phone. If that changes, we’ll ask first, and you can turn replies off in Settings.',
+    body: 'By default Libo answers from replies built into the app. If you turn on personal replies, each new note is sent privately to Libo’s AI just to write that reply and a short story, then forgotten: it isn’t stored on our server or used for training. Turn it off anytime in Settings.',
   },
   {
     icon: 'mail',

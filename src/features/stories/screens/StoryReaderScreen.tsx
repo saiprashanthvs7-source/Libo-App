@@ -20,6 +20,7 @@ import { colors, fonts, PAGE_PADDING, radius } from '@/theme';
 
 import { StoryShape } from '../components/StoryShape';
 import { COLLECTIONS, STORY_BY_ID } from '../model/catalog';
+import { getStory } from '../model/resolve';
 import { useStoriesStore } from '../store';
 
 /** How long each page stays before moving on by itself, like Instagram stories. */
@@ -40,7 +41,7 @@ const TICK_MS = 50;
  */
 export function StoryReaderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const story = STORY_BY_ID[id];
+  const story = getStory(id);
   /** The first story, opened from Libo's reply before sign-up (route /first-story/[id]). */
   const inOnboarding = usePathname().startsWith('/first-story');
   const { width } = useWindowDimensions();
