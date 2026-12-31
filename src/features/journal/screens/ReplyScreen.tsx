@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { AppText, Button, CatLottie, Screen, Typewriter } from '@/components/ui';
+import { selectAnswers, useOnboardingStore } from '@/features/onboarding/store';
 import { celebratePaws } from '@/features/rewards/actions';
 import { useRewardsStore } from '@/features/rewards/store';
 import { StoryCard } from '@/features/stories/components/StoryCard';
@@ -13,6 +14,7 @@ import { colors, PAGE_PADDING, radius } from '@/theme';
 
 import { useComposeFlow } from '../flow';
 import { aiAvailable } from '../services/aiReply';
+import { generateLiboReply } from '../services/liboReply';
 import { useJournalStore } from '../store';
 
 /**
@@ -35,6 +37,33 @@ export function ReplyScreen() {
   /** Asked once: after a built-in reply, when a personal one would be possible. */
   const askSmart =
     flow.inApp && repliesOn && smart === null && reply?.source === 'offline' && aiAvailable();
+  const [upgrading, setUpgrading] = useState<'idle' | 'busy' | 'failed'>('idle');
+
+  /** "Yes": turn personal replies on and rewrite this note's reply right away. */
+  const turnOnSmart = async () => {
+    useSettingsStore.getState().setSmartReplies(true);
+    const { notes, replies, saveReply, flagNote } = useJournalStore.getState();
+    const note = notes.find((n) => n.id === reply?.noteId);
+    if (!note || !reply) return;
+    setUpgrading('busy');
+    const answers = selectAnswers(useOnboardingStore.getState());
+    const fresh = await generateLiboReply(note, answers, {
+      recentStoryIds: replies.slice(0, 6).map((r) => r.storyId),
+      recentMoods: notes.filter((n) => n.id !== note.id && n.mood).slice(0, 5).map((n) => n.mood!),
+    });
+    if (fresh.safety) {
+      flagNote(note.id);
+      router.replace(flow.support);
+      return;
+    }
+    if (fresh.source !== 'ai') {
+      setUpgrading('failed');
+      return;
+    }
+    setTyped(false);
+    saveReply({ ...reply, text: fresh.text, personal: fresh.personal, source: 'ai' });
+    setUpgrading('idle');
+  };
 
   const leave = (to?: 'story' | 'extra') => {
     const pending = useRewardsStore.getState().pending;
@@ -80,7 +109,24 @@ export function ReplyScreen() {
             </View>
           </Animated.View>
         )}
-        {typed && askSmart && (
+        {upgrading !== 'idle' && (
+          <Animated.View entering={FadeIn.duration(300)} style={styles.ask}>
+            {upgrading === 'busy' ? (
+              <View style={styles.askRow}>
+                <ActivityIndicator color={colors.ink} />
+                <AppText variant="caption" color="inkSoft">
+                  Libo is reading your note again…
+                </AppText>
+              </View>
+            ) : (
+              <AppText variant="caption" color="inkSoft">
+                Personal replies are on. Libo couldn’t reach its AI just now, so your next note will
+                get one.
+              </AppText>
+            )}
+          </Animated.View>
+        )}
+        {typed && askSmart && upgrading === 'idle' && (
           <Animated.View entering={FadeIn.duration(500).delay(300)} style={styles.ask}>
             <AppText variant="label">Want replies to what you actually wrote?</AppText>
             <AppText variant="caption" color="inkSoft">
@@ -89,11 +135,7 @@ export function ReplyScreen() {
               in Settings.
             </AppText>
             <View style={styles.askRow}>
-              <Button
-                label="Yes, personal replies"
-                compact
-                onPress={() => useSettingsStore.getState().setSmartReplies(true)}
-              />
+              <Button label="Yes, personal replies" compact onPress={turnOnSmart} />
               <Button
                 label="Keep it on my phone"
                 compact
