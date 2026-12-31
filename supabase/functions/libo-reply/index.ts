@@ -29,7 +29,7 @@ Write like a warm, calm friend: plain words, short sentences, no therapy jargon,
 
 Reply: 2 to 4 sentences, under 60 words. Mention one specific thing from the note so it's clear you read it. End gently, without a question unless it really helps.
 
-Story: a tiny, original story written only for this note, as 3 short pages, then one takeaway line. It can be a small scene, a metaphor or a gentle reframe drawn from what they wrote. Keep it hopeful but honest. Don't quote real people or invent facts or studies.
+Story: a short, original story written only for this note, as 5 or 6 pages, then one takeaway line. Give it a gentle arc: start where they are today, notice what's really going on, then end on a small shift they can carry into tomorrow. It can be a small scene, a metaphor or a gentle reframe drawn from what they wrote; each page should move the story forward, not repeat it. Keep it hopeful but honest. Don't quote real people or invent facts or studies.
 
 Safety: if the note suggests the person may harm themselves or others, is in danger, or is being abused, set safety to true. Then the reply must be short, kind and serious: say you're glad they wrote it and that they deserve real support right now. Still fill the story fields briefly; the app won't show them.
 
@@ -51,8 +51,8 @@ const TOOL = {
           theme: { type: 'string', enum: THEMES },
           pages: {
             type: 'array',
-            minItems: 3,
-            maxItems: 3,
+            minItems: 5,
+            maxItems: 6,
             items: {
               type: 'object',
               properties: {
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
 
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const timer = setTimeout(() => ctrl.abort(), 25000);
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       signal: ctrl.signal,
@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 800,
+        max_tokens: 1400,
         system: SYSTEM,
         tools: [TOOL],
         tool_choice: { type: 'tool', name: 'write_reply' },
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     }
     const data = await res.json();
     const out = data?.content?.find((c: { type: string }) => c.type === 'tool_use')?.input;
-    if (!out?.reply || !out?.story?.pages?.length) {
+    if (!out?.reply || !Array.isArray(out?.story?.pages) || out.story.pages.length < 3) {
       await refund();
       return json(502, { error: 'ai_shape' });
     }
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
         title: clip(story.title, 80),
         description: clip(story.description, 140),
         theme: THEMES.includes(story.theme) ? story.theme : 'path',
-        pages: story.pages.slice(0, 3).map((p: { lead?: string; body?: string }) => ({
+        pages: story.pages.slice(0, 6).map((p: { lead?: string; body?: string }) => ({
           lead: clip(p.lead, 120),
           body: clip(p.body, 260),
         })),

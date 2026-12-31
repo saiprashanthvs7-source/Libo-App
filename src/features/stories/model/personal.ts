@@ -32,11 +32,12 @@ export function toPersonalStory(noteId: string, ai: AiStory, when: Date): Story 
     title: ai.title,
     description: ai.description,
     author: 'Written by Libo for you',
-    readMinutes: 1,
+    readMinutes: ai.pages.length > 4 ? 2 : 1,
     shape: SHAPE[ai.theme] ?? 'stack',
     tags: [],
-    slides: ai.pages.slice(0, 3).map((p, i) => ({
-      kind: i === 2 ? 'shift' : 'idea',
+    slides: ai.pages.slice(0, 6).map((p, i, all) => ({
+      // the last page is the turn of the story
+      kind: i === all.length - 1 ? 'shift' : 'idea',
       lead: p.lead,
       body: p.body,
     })),

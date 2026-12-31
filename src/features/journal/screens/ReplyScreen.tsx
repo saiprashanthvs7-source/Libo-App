@@ -71,7 +71,7 @@ export function ReplyScreen() {
           <Animated.View entering={FadeIn.duration(500)} style={styles.story}>
             <AppText variant="eyebrow" color="inkQuiet">
               {reply?.personal
-                ? 'LIBO WROTE YOU A STORY · 1 MIN'
+                ? `LIBO WROTE YOU A STORY · ${story.readMinutes} MIN`
                 : `A STORY FOR YOU · ${story.readMinutes} MIN`}
             </AppText>
             <View style={styles.cards}>

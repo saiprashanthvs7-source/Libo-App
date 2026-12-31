@@ -75,7 +75,7 @@ load as before without rebuilding.
 
 ## Personal replies (AI)
 
-After a note, Libo can write a reply and a short story for that exact note.
+After a note, Libo can write a reply and a 5–6 page story for that exact note.
 
 **How it flows**
 

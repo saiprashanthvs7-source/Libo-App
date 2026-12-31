@@ -16,7 +16,7 @@ export type AiSkip =
   | 'not-configured' // the server has no AI key yet
   | 'failed'; // network, timeout or AI error
 
-const TIMEOUT_MS = 12000;
+const TIMEOUT_MS = 20000;
 
 /** True when a personal reply could be written for the next note (ignores the daily limit). */
 export function aiAvailable(): boolean {
