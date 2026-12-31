@@ -24,6 +24,16 @@ a local stand-in account, backup shown as "Coming soon").
 Code: `src/lib/crypto/vault.ts` (tested in `src/features/backup/__tests__`),
 `src/features/backup/service.ts`, `src/features/auth/services/authService.ts`.
 
+## Status
+
+- Project **Libo** (`nizpsumgpdftaxtesvpi`, Mumbai) is created and the schema below is applied.
+  Supabase's security check reports one expected note: signed-in users can call
+  `delete_my_account()`. That is on purpose; it only ever deletes the caller's own account.
+- Still to do by hand: steps 4–7 (email code template, Google, redirect URLs, Apple) and
+  `.env.local` on each computer you develop on (step 3).
+- For store builds with EAS, add the same two values as EAS environment variables
+  (`.env.local` is git-ignored, so EAS doesn't see it).
+
 ## One-time setup (about 30 minutes)
 
 1. **Create a project** at supabase.com. Pick the Mumbai region for users in India.
